@@ -266,7 +266,7 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1 text-[11px] font-semibold">
-                    <template x-for="tab in ['All', 'Store', 'Production', 'Purchase', 'Sales', 'Accounts', 'Admin']" :key="tab">
+                    <template x-for="tab in ['All', 'Store', 'Warehouse', 'Production', 'Purchase', 'Sales', 'Accounts', 'IT', 'HR', 'Admin']" :key="tab">
                         <button type="button" @click="deptFilter = tab"
                                 :class="deptFilter === tab ? 'erp-btn-indigo' : 'bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0] hover:text-[#0F172A]'"
                                 class="px-2.5 py-1 rounded-md transition" x-text="tab"></button>
@@ -341,7 +341,7 @@
                 loading: true,
                 init() {
                     this.loadFeed();
-                    setInterval(() => { if (!document.hidden) this.loadFeed(); }, 15000);
+                    setInterval(() => { if (!document.hidden) this.loadFeed(); }, 5000);
                 },
                 async loadFeed() {
                     try {

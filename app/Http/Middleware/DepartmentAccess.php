@@ -42,7 +42,10 @@ class DepartmentAccess
         }
         $user = $request->user();
         if (! $user || $user->isSuperAdmin() || $request->is('logout', 'global-search', 'quick-entry', 'documents/*', 'lang/*')) {
-            return $next($request);
+            $response = $next($request);
+            $this->logWriteAction($request, $user, $response);
+
+            return $response;
         }
 
         if ($request->is('department/*')) {
@@ -63,8 +66,16 @@ class DepartmentAccess
             default => 'view',
         };
 
-        if ($user->hasPermissionTo("$module.$action")) {
-            return $next($request);
+        // Only Super Admin or staff explicitly granted Correction Access can edit/delete records.
+        if (in_array($action, ['edit', 'delete'], true) && ! $user->hasPermissionTo('system.correct_records')) {
+            abort(403, 'Only the Super Admin or authorized Correction Staff can edit or delete records.');
+        }
+
+        if ($user->hasPermissionTo("$module.$action") || (in_array($action, ['edit', 'delete'], true) && $user->hasPermissionTo('system.correct_records') && $user->hasPermissionTo("$module.view"))) {
+            $response = $next($request);
+            $this->logWriteAction($request, $user, $response, $module);
+
+            return $response;
         }
 
         // Send staff without dashboard access to their own department.
@@ -77,5 +88,38 @@ class DepartmentAccess
         }
 
         abort(403, 'Your department does not have permission for this action. Contact the Super Admin.');
+    }
+
+    private function logWriteAction(Request $request, $user, $response, ?string $module = null): void
+    {
+        if (! $user || $request->isMethodSafe() || $response->getStatusCode() >= 400) {
+            return;
+        }
+        if ($request->is('logout', 'dashboard/ai-summary', 'scanner/lookup')) {
+            return;
+        }
+
+        $path = trim($request->path(), '/');
+        $dept = $module ? ucfirst($module) : (self::moduleFor($path) ? ucfirst(self::moduleFor($path)) : 'Admin');
+        if (str_starts_with($path, 'warehouses') || str_starts_with($path, 'transfers')) {
+            $dept = 'Warehouse';
+        }
+
+        $input = collect($request->except(['_token', '_method', 'password', 'password_confirmation']))
+            ->filter(fn ($v) => ! is_array($v) && ! is_object($v) && trim((string) $v) !== '')
+            ->take(5)
+            ->map(fn ($v, $k) => "{$k}: " . mb_strimwidth((string) $v, 0, 40, '…'))
+            ->implode(', ');
+
+        try {
+            \App\Models\ActivityLog::log(
+                "{$dept}: " . strtoupper($request->method()) . " /{$path}",
+                $dept,
+                $input !== '' ? $input : "Submitted action on /{$path}",
+                $user->id
+            );
+        } catch (\Throwable) {
+            // Never block business request if audit logging fails
+        }
     }
 }

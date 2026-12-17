@@ -35,6 +35,7 @@ class AccessController extends Controller
                 'branch_id' => $request->user()->branch_id])->save();
             $user->roles()->attach(Role::where('slug', 'dept-' . $data['department'])->firstOrFail());
             $this->setDashboard($user, $data['department'], $request->boolean('dashboard'));
+            $this->setCorrection($user, $request->boolean('can_correct'));
         });
 
         return back()->with('credentials', [$data['email'], $password]);
@@ -55,13 +56,25 @@ class AccessController extends Controller
         $department = $request->input('department');
         abort_unless(isset(DepartmentDashboardController::NAMES[$department]), 422);
         $this->setDashboard($user, $department, $request->boolean('dashboard'));
+        $this->setCorrection($user, $request->boolean('can_correct'));
 
-        return back()->with('success', 'Dashboard access updated.');
+        return back()->with('success', 'Staff access & correction permissions updated.');
     }
 
     private function setDashboard(User $user, string $department, bool $allowed): void
     {
         $permission = Permission::where('slug', "$department.dashboard")->firstOrFail();
         $user->permissionOverrides()->syncWithoutDetaching([$permission->id => ['is_granted' => $allowed]]);
+    }
+
+    private function setCorrection(User $user, bool $allowed): void
+    {
+        $permission = Permission::firstOrCreate(
+            ['slug' => 'system.correct_records'],
+            ['name' => 'Edit & Delete Records (Correction Access)', 'module' => 'System']
+        );
+        $user->permissionOverrides()->syncWithoutDetaching([
+            $permission->id => ['is_granted' => $allowed, 'granted_by' => auth()->id()],
+        ]);
     }
 }

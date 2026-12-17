@@ -319,20 +319,31 @@ class DashboardController extends Controller
             ]);
         }
 
-        foreach (\App\Models\ActivityLog::with('user')->latest()->limit(4)->get() as $log) {
+        foreach (\App\Models\ActivityLog::with('user')->latest()->limit(10)->get() as $log) {
+            $act = (string) $log->action;
+            $deptLabel = 'Admin';
+            if (preg_match('/^(Store|Warehouse|Purchase|Production|Sales|Accounts|It|Hr|Admin|Management):/i', $act, $m)) {
+                $d = strtolower($m[1]);
+                $deptLabel = match ($d) {
+                    'it' => 'IT',
+                    'hr' => 'HR',
+                    'management' => 'Admin',
+                    default => ucfirst($d),
+                };
+            }
             $feed->push([
-                'dept' => 'Admin / System',
+                'dept' => $deptLabel,
                 'color' => 'slate',
                 'actor' => $log->user?->name ?? 'System',
-                'title' => ucfirst((string) $log->action),
+                'title' => $act,
                 'detail' => (string) $log->description,
-                'time' => $log->created_at?->diffForHumans() ?? 'just now',
+                'time' => ($log->created_at?->format('H:i:s') ?? '') . ' • ' . ($log->created_at?->diffForHumans() ?? 'just now'),
                 'ts' => $log->created_at?->timestamp ?? 0,
                 'url' => route('admin.audit.index'),
             ]);
         }
 
-        $liveFeed = $feed->sortByDesc('ts')->take(12)->values();
+        $liveFeed = $feed->sortByDesc('ts')->take(18)->values();
 
         return response()->json([
             'totalSales' => number_format($totalSales),

@@ -77,6 +77,84 @@
         </div>
     </div>
 
+    <!-- Live Department Operations Monitor (Super Admin Real-Time Feed) -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5"
+         x-data="jmclAdminLiveMonitor()"
+         x-init="init()">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">Live Department Operations Monitor</h2>
+                    <p class="text-xs text-slate-500">Real-time form entries &amp; actions across all departments (5s live sync &bull; Last: <span class="font-mono" x-text="updatedAt"></span>)</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1 text-[11px] font-semibold">
+                <template x-for="tab in ['All', 'Store', 'Warehouse', 'Production', 'Purchase', 'Sales', 'Accounts', 'IT', 'HR', 'Admin']" :key="tab">
+                    <button type="button" @click="deptFilter = tab"
+                            :class="deptFilter === tab ? 'bg-[#1E40AF] text-white' : 'bg-slate-50 text-slate-600 border border-slate-200 hover:text-slate-900'"
+                            class="px-2.5 py-1 rounded-md transition" x-text="tab"></button>
+                </template>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                        <th class="py-2 px-3">Time</th>
+                        <th class="py-2 px-3">Department</th>
+                        <th class="py-2 px-3">Staff User</th>
+                        <th class="py-2 px-3">Action / Module</th>
+                        <th class="py-2 px-3">Submitted Data / Details</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <template x-if="filteredFeed.length === 0">
+                        <tr><td colspan="5" class="py-6 text-center text-slate-400">Waiting for live department activity...</td></tr>
+                    </template>
+                    <template x-for="(item, idx) in filteredFeed" :key="idx">
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap" x-text="item.time"></td>
+                            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EFF6FF] text-[#1E40AF]" x-text="item.dept"></span></td>
+                            <td class="py-2.5 px-3 font-semibold text-slate-800" x-text="item.actor"></td>
+                            <td class="py-2.5 px-3 font-bold text-slate-900"><a :href="item.url" class="hover:underline" x-text="item.title"></a></td>
+                            <td class="py-2.5 px-3 text-slate-600 max-w-md truncate" x-text="item.detail"></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        window.jmclAdminLiveMonitor = function () {
+            return {
+                feed: [],
+                deptFilter: 'All',
+                updatedAt: @json(now()->format('H:i:s')),
+                init() {
+                    this.load();
+                    setInterval(() => { if (!document.hidden) this.load(); }, 5000);
+                },
+                async load() {
+                    try {
+                        const res = await fetch(@json(route('dashboard.live-pulse')), { headers: { 'Accept': 'application/json' } });
+                        if (!res.ok) return;
+                        const d = await res.json();
+                        this.feed = d.liveFeed || [];
+                        this.updatedAt = d.updatedAt || this.updatedAt;
+                    } catch {}
+                },
+                get filteredFeed() {
+                    if (this.deptFilter === 'All') return this.feed;
+                    return this.feed.filter(i => i.dept.toLowerCase().includes(this.deptFilter.toLowerCase()));
+                }
+            };
+        };
+    </script>
+
     <!-- Quick Module Navigation Hub -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <a href="{{ route('admin.users.index') }}" class="group bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-400 hover:shadow-md transition">

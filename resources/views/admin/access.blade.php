@@ -15,6 +15,7 @@ Password: {{ session('credentials')[1] }}</p>
         <label>Email<input type="email" name="email" required></label>
         <label>Department<select name="department">@foreach ($names as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</select></label>
         <label><span>Dashboard access</span><input type="checkbox" name="dashboard" value="1"></label>
+        <label><span>Allow Edit / Delete Corrections</span><input type="checkbox" name="can_correct" value="1"></label>
         <button type="submit">Create and generate password</button>
     </form>
     @foreach ($users->reject->isSuperAdmin() as $u)
@@ -23,6 +24,7 @@ Password: {{ session('credentials')[1] }}</p>
             <h3>{{ $u->name }} ({{ $u->email }})</h3>
             <label>Dashboard<select name="department">@foreach ($names as $key => $label)<option value="{{ $key }}">{{ $label }}{{ $u->hasPermissionTo("$key.dashboard") ? ' (allowed)' : '' }}</option>@endforeach</select></label>
             <label><span>Allow this dashboard</span><input type="checkbox" name="dashboard" value="1"></label>
+            <label><span>Allow Edit / Delete Corrections</span><input type="checkbox" name="can_correct" value="1" @checked($u->hasPermissionTo('system.correct_records'))></label>
             <button name="action" value="access">Save access</button>
             <button name="action" value="password" onclick="return confirm('Generate a new password?')">New password</button>
         </form>
