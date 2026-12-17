@@ -132,7 +132,7 @@ class SaleController extends Controller
                 'payment_status' => $status,
                 'delivery_status' => 'delivered',
                 'payment_method' => $validated['payment_method'],
-                'notes' => $validated['notes'],
+                'notes' => $validated['notes'] ?? null,
             ]);
 
             foreach ($itemsData as $itemData) {

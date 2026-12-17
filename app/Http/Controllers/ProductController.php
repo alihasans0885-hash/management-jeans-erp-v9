@@ -91,7 +91,7 @@ class ProductController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated, $request) {
-            $barcode = $validated['barcode'] ?: '890' . rand(100000000, 999999999);
+            $barcode = ($validated['barcode'] ?? null) ?: '890' . rand(100000000, 999999999);
 
             $product = Product::create([
                 'name' => $validated['name'],

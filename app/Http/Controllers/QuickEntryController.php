@@ -43,7 +43,7 @@ class QuickEntryController extends Controller
         }
 
         $raw = trim($validated['entry_text']);
-        $department = trim((string) ($validated['department'] ?: 'Cutting'));
+        $department = trim((string) ($validated['department'] ?? 'Cutting')) ?: 'Cutting';
 
         // Extract optional "-> Department"
         if (preg_match('/^(.*?)\s*->\s*([a-zA-Z0-9\s\-_]+)$/', $raw, $m)) {
