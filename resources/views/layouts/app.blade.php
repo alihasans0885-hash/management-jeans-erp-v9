@@ -45,7 +45,7 @@
             background: #CBD5E1;
         }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/erp-theme.css') }}?v=8">
+    <link rel="stylesheet" href="{{ asset('css/erp-theme.css') }}?v=9">
     <script>if (localStorage.getItem('jmcl_theme') === 'dark') document.documentElement.classList.add('dark');</script>
     <script defer src="{{ asset('js/erp-currency.js') }}?v=3"></script>
     <script defer src="{{ asset('js/erp-export.js') }}?v=4"></script>
