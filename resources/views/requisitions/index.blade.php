@@ -64,6 +64,7 @@
                     <option value="">All Workflow Status</option>
                     <option value="pending_approval" {{ request('status') === 'pending_approval' ? 'selected' : '' }}>Pending Approval</option>
                     <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Approved</option>
+                    <option value="partially_issued" {{ request('status') === 'partially_issued' ? 'selected' : '' }}>Partially Issued</option>
                     <option value="issued" {{ request('status') === 'issued' ? 'selected' : '' }}>Issued to Department</option>
                     <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
                 </select>
@@ -133,6 +134,8 @@
                             <td class="py-3 px-4 text-center">
                                 @if($req->status === 'issued')
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#16A36A]/10 text-[#16A36A] border border-[#16A36A]/20">Issued</span>
+                                @elseif($req->status === 'partially_issued')
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Partially Issued</span>
                                 @elseif($req->status === 'approved')
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#3478F6] border border-blue-200">Approved</span>
                                 @elseif($req->status === 'rejected')

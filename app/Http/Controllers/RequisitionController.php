@@ -130,52 +130,102 @@ class RequisitionController extends Controller
 
     public function approve(Request $request, StoreRequisition $requisition)
     {
-        $requisition->status = 'approved';
-        $requisition->approved_by = auth()->id();
-        $requisition->approved_at = now();
+        DB::transaction(function () use ($request, $requisition) {
+            $approvedQtys = $request->input('approved_quantities', []);
+            foreach ($requisition->items as $item) {
+                if (isset($approvedQtys[$item->id]) && is_numeric($approvedQtys[$item->id])) {
+                    $item->approved_quantity = max(0, (float) $approvedQtys[$item->id]);
+                    $item->save();
+                }
+            }
+
+            $requisition->status = 'approved';
+            $requisition->approved_by = auth()->id();
+            $requisition->approved_at = now();
+            $requisition->save();
+
+            ApprovalRequest::where('approval_type', 'requisition')
+                ->where('reference_id', $requisition->id)
+                ->update([
+                    'status' => 'approved',
+                    'approver_id' => auth()->id(),
+                    'actioned_at' => now(),
+                    'comments' => $request->comments ?? 'Approved by Department Head / Store Manager.',
+                ]);
+        });
+
+        return back()->with('success', "Requisition #{$requisition->requisition_no} has been approved for store issue.");
+    }
+
+    public function reject(Request $request, StoreRequisition $requisition)
+    {
+        $requisition->status = 'rejected';
+        $requisition->remarks = $request->input('reason') ?: $requisition->remarks;
         $requisition->save();
 
         ApprovalRequest::where('approval_type', 'requisition')
             ->where('reference_id', $requisition->id)
             ->update([
-                'status' => 'approved',
+                'status' => 'rejected',
                 'approver_id' => auth()->id(),
                 'actioned_at' => now(),
-                'comments' => $request->comments ?? 'Approved by Department Head / Store Manager.',
+                'comments' => $request->input('reason') ?? 'Rejected / Placed on hold.',
             ]);
 
-        return back()->with('success', "Requisition #{$requisition->requisition_no} has been approved for store issue.");
+        return back()->with('success', "Requisition #{$requisition->requisition_no} has been marked as rejected.");
     }
 
     public function issue(Request $request, StoreRequisition $requisition)
     {
-        return DB::transaction(function () use ($requisition) {
+        return DB::transaction(function () use ($request, $requisition) {
             $requisition->load(['items.product', 'warehouse']);
+            $customQtys = $request->input('issue_quantities', []);
+            $anyIssued = false;
+            $allCompleted = true;
 
             foreach ($requisition->items as $item) {
-                $qtyToIssue = (float) ($item->approved_quantity > 0 ? $item->approved_quantity : $item->requested_quantity);
+                $target = (float) ($item->approved_quantity > 0 ? $item->approved_quantity : $item->requested_quantity);
+                $remaining = max(0, $target - (float) $item->issued_quantity);
 
-                // Deduct stock from the source warehouse
-                $this->inventoryService->adjustStock(
-                    $item->product_id,
-                    $requisition->warehouse_id,
-                    -$qtyToIssue,
-                    'store_requisition_issue',
-                    $requisition->requisition_no,
-                    "Issued to {$requisition->department} against #{$requisition->requisition_no}",
-                    $item->product->cost_price
-                );
+                $qtyToIssue = isset($customQtys[$item->id]) && is_numeric($customQtys[$item->id])
+                    ? min($remaining, max(0, (float) $customQtys[$item->id]))
+                    : $remaining;
 
-                $item->issued_quantity = $qtyToIssue;
-                $item->save();
+                if ($qtyToIssue > 0) {
+                    $this->inventoryService->adjustStock(
+                        $item->product_id,
+                        $requisition->warehouse_id,
+                        -$qtyToIssue,
+                        'store_requisition_issue',
+                        $requisition->requisition_no,
+                        "Issued to {$requisition->department} against #{$requisition->requisition_no}",
+                        $item->product->cost_price
+                    );
+
+                    $item->issued_quantity = (float) $item->issued_quantity + $qtyToIssue;
+                    $item->save();
+                    $anyIssued = true;
+                }
+
+                if ((float) $item->issued_quantity < $target) {
+                    $allCompleted = false;
+                }
             }
 
-            $requisition->status = 'issued';
+            if (! $anyIssued) {
+                return back()->with('error', 'Please enter a valid quantity greater than 0 to issue.');
+            }
+
+            $requisition->status = $allCompleted ? 'issued' : 'partially_issued';
             $requisition->issued_by = auth()->id();
             $requisition->issued_at = now();
             $requisition->save();
 
-            return back()->with('success', "Materials issued to {$requisition->department} and inventory stock deducted.");
+            $msg = $allCompleted
+                ? "All materials issued to {$requisition->department} and inventory stock deducted."
+                : "Partial materials issued to {$requisition->department}. Remaining balance stays pending.";
+
+            return back()->with('success', $msg);
         });
     }
 

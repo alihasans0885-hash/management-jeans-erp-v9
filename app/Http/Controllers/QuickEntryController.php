@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApprovalRequest;
 use App\Models\Product;
 use App\Models\ProductionOrder;
+use App\Models\RequisitionItem;
 use App\Models\StoreRequisition;
-use App\Models\StoreRequisitionItem;
 use App\Models\Warehouse;
 use App\Services\InventoryService;
 use Illuminate\Http\JsonResponse;
@@ -112,22 +113,35 @@ class QuickEntryController extends Controller
             }
 
             if ($mode === 'store') {
-                $reqNo = 'REQ-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+                $reqNo = 'REQ-' . date('Ym') . '-' . strtoupper(substr(uniqid(), -4));
                 $req = StoreRequisition::create([
-                    'organization_id' => $warehouse->organization_id,
-                    'warehouse_id' => $warehouse->id,
-                    'requester_id' => $user->id,
                     'requisition_no' => $reqNo,
                     'department' => $department,
+                    'requester_id' => $user->id,
+                    'warehouse_id' => $warehouse->id,
                     'request_date' => now()->toDateString(),
-                    'status' => 'submitted',
-                    'purpose' => 'Quick Text Issue Request',
+                    'priority' => 'medium',
+                    'status' => 'pending_approval',
+                    'purpose' => 'Quick Text Material Request',
                 ]);
-                StoreRequisitionItem::create([
+                RequisitionItem::create([
                     'store_requisition_id' => $req->id,
                     'product_id' => $product->id,
-                    'quantity_requested' => $qty,
+                    'requested_quantity' => $qty,
+                    'approved_quantity' => $qty,
+                    'issued_quantity' => 0,
                     'unit' => $product->unit ?? 'Pcs',
+                ]);
+                ApprovalRequest::create([
+                    'approval_type' => 'requisition',
+                    'reference_id' => $req->id,
+                    'reference_no' => $req->requisition_no,
+                    'title' => "Store Requisition for {$department} (1 item)",
+                    'department' => $department,
+                    'requester_id' => $user->id,
+                    'priority' => 'medium',
+                    'status' => 'pending',
+                    'amount' => 0,
                 ]);
 
                 return [

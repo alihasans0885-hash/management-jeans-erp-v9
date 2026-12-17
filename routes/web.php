@@ -76,6 +76,7 @@ Route::middleware(['auth', \App\Http\Middleware\DepartmentAccess::class])->group
     // 02. REQUISITIONS & APPROVALS
     Route::resource('requisitions', RequisitionController::class)->except(['edit', 'update', 'destroy']);
     Route::post('/requisitions/{requisition}/approve', [RequisitionController::class, 'approve'])->name('requisitions.approve');
+    Route::post('/requisitions/{requisition}/reject', [RequisitionController::class, 'reject'])->name('requisitions.reject');
     Route::post('/requisitions/{requisition}/issue', [RequisitionController::class, 'issue'])->name('requisitions.issue');
     Route::get('/requisitions/{requisition}/slip', [RequisitionController::class, 'slip'])->name('requisitions.slip');
     Route::get('/approvals', [ApprovalController::class, 'index'])->name('approvals.index');

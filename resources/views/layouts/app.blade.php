@@ -271,12 +271,14 @@
 
                     <!-- Notifications Dropdown -->
                     @php
+                        $alertRequisitions = \App\Models\StoreRequisition::whereIn('status', ['pending_approval', 'submitted', 'approved', 'partially_issued'])
+                            ->latest()->limit(5)->get();
                         $alertLowStock = \App\Models\Product::select('id', 'name', 'sku', 'reorder_level')
                             ->selectSub(fn($q) => $q->from('inventories')->whereColumn('inventories.product_id', 'products.id')->selectRaw('COALESCE(SUM(quantity), 0)'), 'qty')
                             ->whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM inventories WHERE inventories.product_id = products.id) <= products.reorder_level')
                             ->limit(4)->get();
                         $alertDueCount = \App\Models\Purchase::where('payment_status', '!=', 'paid')->count();
-                        $totalAlerts = $alertLowStock->count() + ($alertDueCount > 0 ? 1 : 0);
+                        $totalAlerts = $alertRequisitions->count() + $alertLowStock->count() + ($alertDueCount > 0 ? 1 : 0);
                         $recentLogs = \App\Models\ActivityLog::latest()->limit(3)->get();
                     @endphp
                     <div class="relative" x-data="{ open: false }">
@@ -291,7 +293,16 @@
                                 <span>Smart Operations Alerts</span>
                                 <span class="px-1.5 py-0.5 rounded text-[10px] {{ $totalAlerts > 0 ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600' }}">{{ $totalAlerts }} Active</span>
                             </div>
-                            <div class="divide-y divide-slate-100 max-h-64 overflow-y-auto mt-2">
+                            <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto mt-2">
+                                @foreach($alertRequisitions as $aReq)
+                                    <a href="{{ route('requisitions.show', $aReq) }}" class="block py-2 hover:bg-slate-50 rounded px-1">
+                                        <p class="font-bold text-[#1E40AF] flex items-center justify-between gap-2">
+                                            <span class="truncate">Req: {{ $aReq->department }} ({{ $aReq->requisition_no }})</span>
+                                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-50 text-[#1E40AF] uppercase shrink-0">{{ str_replace('_', ' ', $aReq->status) }}</span>
+                                        </p>
+                                        <p class="text-[10px] text-slate-500">Click to approve, hold, or issue materials</p>
+                                    </a>
+                                @endforeach
                                 @foreach($alertLowStock as $lowItem)
                                     <a href="{{ route('purchases.create', ['product_id' => $lowItem->id]) }}" class="block py-2 hover:bg-slate-50 rounded px-1">
                                         <p class="font-bold text-amber-700 flex items-center justify-between">

@@ -109,7 +109,7 @@
                                         </select>
                                     </td>
                                     <td class="py-2.5 px-3">
-                                        <input type="number" step="0.01" min="0.001" :name="'items['+index+'][quantity]'" x-model.number="item.quantity" required
+                                        <input type="number" step="any" min="0.01" :name="'items['+index+'][quantity]'" x-model.number="item.quantity" required
                                                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-center">
                                     </td>
                                     <td class="py-2.5 px-3">
