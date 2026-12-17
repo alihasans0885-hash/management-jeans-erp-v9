@@ -1,160 +1,176 @@
 @php
     $org = \App\Models\Organization::first();
-    $companyName = \App\Models\Setting::get('login_title', $org?->name ?? 'JMCL');
-    $companyBadge = \App\Models\Setting::get('login_badge', 'Cloud ERP');
-    $companySubtitle = \App\Models\Setting::get('login_subtitle', $org?->sub_title ?? ($org?->tagline ?? 'Enterprise Cloud ERP & Business Intelligence Suite'));
-    $loginButtonText = \App\Models\Setting::get('login_button_text', 'Access ' . ($org?->name ?? 'JMCL') . ' ERP');
+    $companyName = \App\Models\Setting::get('login_title', 'Jeans Manufacturing Company Ltd.');
+    $companyBadge = \App\Models\Setting::get('login_badge', 'Enterprise ERP');
+    $companySubtitle = \App\Models\Setting::get('login_subtitle', $org?->sub_title ?? ($org?->tagline ?? 'Industrial Denim Manufacturing & Business Intelligence Suite'));
+    $loginButtonText = \App\Models\Setting::get('login_button_text', 'Sign In to Workspace');
     $companyLogo = $org?->logo ? asset('storage/' . $org->logo) : null;
 
     $adminUser = \App\Models\User::where('role', 'Super Admin')->first() ?? \App\Models\User::first();
-    $adminEmail = $adminUser?->email ?? 'admin@inomanage.com';
+    $adminEmail = $adminUser?->email ?? 'admin@jmcl.com';
 
     $salesUser = \App\Models\User::where('role', 'like', '%Sales%')->first();
-    $salesEmail = $salesUser?->email ?? 'sales@inomanage.com';
+    $salesEmail = $salesUser?->email ?? 'sales@jmcl.com';
 
     $financeUser = \App\Models\User::where('role', 'like', '%Account%')->first();
-    $financeEmail = $financeUser?->email ?? 'accountant@inomanage.com';
+    $financeEmail = $financeUser?->email ?? 'accountant@jmcl.com';
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-[#0C1425]">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $companyName }} – Enterprise Workspace Login</title>
+    <title>{{ $companyName }} – Workspace Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if($companyLogo)
+        <link rel="icon" type="image/png" href="{{ $companyLogo }}">
+    @endif
+    <style>
+        body { font-family: 'Inter', -apple-system, sans-serif; background: radial-gradient(circle at top left, #172641 0%, #0B1324 55%, #070C17 100%); }
+        [x-cloak] { display: none !important; }
+    </style>
 </head>
-<body class="h-full antialiased font-sans flex items-center justify-center p-4 bg-gradient-to-br from-[#070D18] via-[#0C1425] to-[#121E36]">
+<body class="min-h-full antialiased flex items-center justify-center p-4 sm:p-6">
 
-<div class="w-full max-w-md" x-data="{ email: '{{ $adminEmail }}', password: 'password' }">
-    <!-- Brand Header -->
-    <div class="text-center mb-8">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white p-2 text-white shadow-2xl shadow-blue-600/20 mb-4 ring-4 ring-blue-500/20 border border-slate-700/30 overflow-hidden">
-            @if(!empty($companyLogo))
-                <img src="{{ $companyLogo }}" alt="{{ $companyName }}" class="max-w-full max-h-full object-contain">
-            @else
-                <div class="w-full h-full bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-black text-xl rounded-xl">
-                    {{ strtoupper(substr($companyName, 0, 2)) }}
+<div class="w-full max-w-4xl" x-data="{ email: '{{ $adminEmail }}', password: 'password', showPass: false }">
+    <div class="grid grid-cols-1 md:grid-cols-12 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/80 bg-white">
+
+        <!-- Left Brand & Enterprise Highlights Card -->
+        <div class="md:col-span-5 p-7 sm:p-8 flex flex-col justify-between text-white" style="background: linear-gradient(160deg, #101C32 0%, #172641 100%);">
+            <div>
+                <div class="flex items-center gap-3 mb-6">
+                    @if(!empty($companyLogo))
+                        <div class="bg-white rounded-xl px-3 py-1.5 shadow-sm inline-flex items-center justify-center shrink-0">
+                            <img src="{{ $companyLogo }}" alt="{{ $companyName }}" style="max-height:40px;width:auto;max-width:120px;object-fit:contain;">
+                        </div>
+                    @else
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-base text-white shrink-0" style="background:#315ECA;">
+                            JM
+                        </div>
+                    @endif
+                    @if(!empty($companyBadge))
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border" style="background:rgba(49,94,202,0.22);color:#93C5FD;border-color:rgba(147,197,253,0.3);">{{ $companyBadge }}</span>
+                    @endif
                 </div>
-            @endif
-        </div>
-        <h1 class="text-2xl font-bold tracking-tight text-white flex items-center justify-center gap-2">
-            <span>{{ $companyName }}</span>
-            @if(!empty($companyBadge))
-                <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full border border-blue-500/30">{{ $companyBadge }}</span>
-            @endif
-        </h1>
-        <p class="text-sm text-slate-400 mt-1.5">{{ $companySubtitle }}</p>
-    </div>
 
-    <!-- Login Card -->
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/80 p-8 backdrop-blur-sm">
-        <div class="mb-6">
-            <h2 class="text-lg font-semibold text-slate-900">Sign In to Workspace</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Enter your business credentials to access your ERP dashboard.</p>
+                <h1 class="text-xl font-extrabold tracking-tight text-white leading-snug">{{ $companyName }}</h1>
+                <p class="text-xs text-slate-300 mt-2 leading-relaxed">{{ $companySubtitle }}</p>
+
+                <div class="mt-7 space-y-3">
+                    <div class="p-3 rounded-xl border border-white/10" style="background:rgba(255,255,255,0.04);">
+                        <p class="text-xs font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full" style="background:#159B72;"></span>
+                            Live Department Operations
+                        </p>
+                        <p class="text-[11px] text-slate-300 mt-0.5">Real-time Store, Production, Washing, Dyeing &amp; Sales tracking.</p>
+                    </div>
+                    <div class="p-3 rounded-xl border border-white/10" style="background:rgba(255,255,255,0.04);">
+                        <p class="text-xs font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full" style="background:#3B82F6;"></span>
+                            QR, Barcode &amp; A4 PDF Suite
+                        </p>
+                        <p class="text-[11px] text-slate-300 mt-0.5">Automated labels, thermal slips, invoices &amp; Excel exports.</p>
+                    </div>
+                    <div class="p-3 rounded-xl border border-white/10" style="background:rgba(255,255,255,0.04);">
+                        <p class="text-xs font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full" style="background:#E6A23C;"></span>
+                            Enterprise Security &amp; Backups
+                        </p>
+                        <p class="text-[11px] text-slate-300 mt-0.5">Firewall, RBAC lock, audit logs &amp; local daily backups.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+                <span>256-bit SSL Secured</span>
+                <span>Multi-Store ERP</span>
+            </div>
         </div>
 
-        @if ($errors->any())
-            <div class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2.5">
-                <i data-lucide="alert-circle" class="w-4 h-4 text-red-500 shrink-0 mt-0.5"></i>
-                <div>
+        <!-- Right Sign-In Form Card -->
+        <div class="md:col-span-7 p-7 sm:p-9 bg-white flex flex-col justify-center">
+            <div class="mb-6">
+                <span class="text-[11px] font-bold uppercase tracking-wider" style="color:#315ECA;">Workspace Authentication</span>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Sign In to Your Account</h2>
+                <p class="text-xs text-slate-500 mt-1">Enter your authorized staff credentials to continue.</p>
+            </div>
+
+            @if ($errors->any())
+                <div class="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
                     @foreach ($errors->all() as $error)
-                        <p>{{ $error }}</p>
+                        <p class="font-medium">{{ $error }}</p>
                     @endforeach
                 </div>
-            </div>
-        @endif
+            @endif
 
-        @if (session('info'))
-            <div class="mb-5 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-700 flex items-center gap-2">
-                <i data-lucide="info" class="w-4 h-4 text-blue-500 shrink-0"></i>
-                <span>{{ session('info') }}</span>
-            </div>
-        @endif
+            @if (session('info'))
+                <div class="mb-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-700 font-medium">
+                    {{ session('info') }}
+                </div>
+            @endif
 
-        <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
-            @csrf
+            <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
+                @csrf
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Business Email</label>
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                        <i data-lucide="mail" class="w-4 h-4"></i>
-                    </span>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Business Email</label>
                     <input type="email" name="email" x-model="email" required
-                           class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#3B82F6] transition text-slate-900 bg-slate-50/50 hover:bg-white"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
                            placeholder="name@company.com">
                 </div>
-            </div>
 
-            <div>
-                <div class="flex items-center justify-between mb-1.5">
-                    <label class="block text-xs font-semibold text-slate-700">Password</label>
-                    <span class="text-[11px] text-[#3B82F6] hover:underline cursor-pointer">Default: password</span>
-                </div>
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </span>
-                    <input type="password" name="password" x-model="password" required
-                           class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#3B82F6] transition text-slate-900 bg-slate-50/50 hover:bg-white"
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold text-slate-700">Password</label>
+                        <button type="button" @click="showPass = !showPass" class="text-[11px] font-semibold hover:underline" style="color:#315ECA;" x-text="showPass ? 'Hide password' : 'Show password'"></button>
+                    </div>
+                    <input :type="showPass ? 'text' : 'password'" name="password" x-model="password" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
                            placeholder="••••••••">
                 </div>
-            </div>
 
-            <div class="flex items-center justify-between pt-1">
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="remember" checked class="w-4 h-4 text-[#3B82F6] rounded border-slate-300 focus:ring-[#3B82F6]">
-                    <span class="text-xs text-slate-600">Remember credentials</span>
-                </label>
-                <span class="text-xs text-slate-500">256-bit SSL</span>
-            </div>
+                <div class="flex items-center justify-between pt-1">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="remember" checked class="w-4 h-4 rounded border-slate-300">
+                        <span class="text-xs font-medium text-slate-600">Keep me signed in</span>
+                    </label>
+                    <span class="text-[11px] text-slate-400 font-medium">Default: password</span>
+                </div>
 
-            <button type="submit"
-                    class="w-full py-2.5 px-4 bg-[#3B82F6] hover:bg-blue-600 text-white font-medium rounded-xl text-sm shadow-lg shadow-blue-500/25 transition duration-150 flex items-center justify-center gap-2">
-                <span>{{ $loginButtonText }}</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
-        </form>
+                <button type="submit"
+                        class="w-full py-2.5 px-4 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2"
+                        style="background:#315ECA;">
+                    <span>{{ $loginButtonText }}</span>
+                    <span>&rarr;</span>
+                </button>
+            </form>
 
-        <!-- Quick Demo Switcher -->
-        <div class="mt-6 pt-5 border-t border-slate-100">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2.5 text-center">Quick Demo Accounts</p>
-            <div class="grid grid-cols-3 gap-2">
-                <button type="button" @click="email = '{{ $adminEmail }}'; password = 'password'"
-                        class="p-2 rounded-lg bg-slate-50 hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-left transition">
-                    <div class="text-[11px] font-semibold text-slate-900 truncate">Admin</div>
-                    <div class="text-[9px] text-slate-500 truncate">Super Admin</div>
-                </button>
-                <button type="button" @click="email = '{{ $salesEmail }}'; password = 'password'"
-                        class="p-2 rounded-lg bg-slate-50 hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-left transition">
-                    <div class="text-[11px] font-semibold text-slate-900 truncate">Sales</div>
-                    <div class="text-[9px] text-slate-500 truncate">POS & CRM</div>
-                </button>
-                <button type="button" @click="email = '{{ $financeEmail }}'; password = 'password'"
-                        class="p-2 rounded-lg bg-slate-50 hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-left transition">
-                    <div class="text-[11px] font-semibold text-slate-900 truncate">Finance</div>
-                    <div class="text-[9px] text-slate-500 truncate">Accounts</div>
-                </button>
+            <!-- Quick Demo Role Cards -->
+            <div class="mt-6 pt-5 border-t border-slate-100">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Quick Access Profiles</p>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" @click="email = '{{ $adminEmail }}'; password = 'password'"
+                            class="p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-left transition">
+                        <div class="text-xs font-bold text-slate-900 truncate">Admin</div>
+                        <div class="text-[10px] text-slate-500 truncate">Super Admin</div>
+                    </button>
+                    <button type="button" @click="email = '{{ $salesEmail }}'; password = 'password'"
+                            class="p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-left transition">
+                        <div class="text-xs font-bold text-slate-900 truncate">Sales</div>
+                        <div class="text-[10px] text-slate-500 truncate">POS &amp; CRM</div>
+                    </button>
+                    <button type="button" @click="email = '{{ $financeEmail }}'; password = 'password'"
+                            class="p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-left transition">
+                        <div class="text-xs font-bold text-slate-900 truncate">Finance</div>
+                        <div class="text-[10px] text-slate-500 truncate">Accounts</div>
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
-
-    <!-- Footer Security Note -->
-    <div class="text-center mt-6 text-xs text-slate-500 flex items-center justify-center gap-4">
-        <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> Role Based Access</span>
-        <span>•</span>
-        <span>Multi-branch Ready</span>
-        <span>•</span>
-        <span>v2.4 Enterprise</span>
     </div>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.createIcons && window.lucideIcons) {
-            window.createIcons({ icons: window.lucideIcons });
-        }
-    });
-</script>
 </body>
 </html>
