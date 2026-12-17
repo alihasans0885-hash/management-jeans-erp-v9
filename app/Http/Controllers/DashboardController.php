@@ -251,11 +251,95 @@ class DashboardController extends Controller
         $pendingPurchasesCount = Purchase::whereIn('status', ['pending', 'ordered'])->count();
         $pendingSupplierPayments = (float) Purchase::where('payment_status', '!=', 'paid')->sum('due_amount');
 
+        // Live cross-department activity stream
+        $feed = collect();
+
+        foreach (StoreRequisition::with('requester')->latest()->limit(4)->get() as $r) {
+            $feed->push([
+                'dept' => 'Store / ' . $r->department,
+                'color' => 'blue',
+                'actor' => $r->requester?->name ?? 'Staff',
+                'title' => "Requisition {$r->requisition_no}",
+                'detail' => str_replace('_', ' ', ucfirst($r->status)),
+                'time' => $r->updated_at?->diffForHumans() ?? 'just now',
+                'ts' => $r->updated_at?->timestamp ?? 0,
+                'url' => route('requisitions.show', $r),
+            ]);
+        }
+
+        foreach (ProductionOrder::with('product')->latest()->limit(4)->get() as $po) {
+            $feed->push([
+                'dept' => 'Production',
+                'color' => 'indigo',
+                'actor' => 'Floor Supervisor',
+                'title' => "Order {$po->order_no}",
+                'detail' => ($po->product?->name ?? 'Batch') . " ({$po->produced_quantity}/{$po->target_quantity})",
+                'time' => $po->updated_at?->diffForHumans() ?? 'just now',
+                'ts' => $po->updated_at?->timestamp ?? 0,
+                'url' => route('production.show', $po),
+            ]);
+        }
+
+        foreach (Purchase::with(['supplier', 'user'])->latest()->limit(3)->get() as $p) {
+            $feed->push([
+                'dept' => 'Purchase',
+                'color' => 'amber',
+                'actor' => $p->user?->name ?? 'Procurement',
+                'title' => "PO {$p->purchase_no}",
+                'detail' => ($p->supplier?->name ?? 'Supplier') . ' • ' . ucfirst($p->status),
+                'time' => $p->updated_at?->diffForHumans() ?? 'just now',
+                'ts' => $p->updated_at?->timestamp ?? 0,
+                'url' => route('purchases.show', $p),
+            ]);
+        }
+
+        foreach (Sale::with(['customer', 'user'])->latest()->limit(3)->get() as $s) {
+            $feed->push([
+                'dept' => 'Sales',
+                'color' => 'emerald',
+                'actor' => $s->user?->name ?? 'Sales Staff',
+                'title' => "Invoice {$s->invoice_no}",
+                'detail' => ($s->customer?->name ?? 'Buyer') . ' • ' . ucfirst($s->payment_status),
+                'time' => $s->updated_at?->diffForHumans() ?? 'just now',
+                'ts' => $s->updated_at?->timestamp ?? 0,
+                'url' => route('sales.show', $s),
+            ]);
+        }
+
+        foreach (\App\Models\Expense::latest()->limit(2)->get() as $e) {
+            $feed->push([
+                'dept' => 'Accounts',
+                'color' => 'rose',
+                'actor' => 'Accounts',
+                'title' => "Expense: {$e->title}",
+                'detail' => $e->expense_category,
+                'time' => $e->updated_at?->diffForHumans() ?? 'just now',
+                'ts' => $e->updated_at?->timestamp ?? 0,
+                'url' => route('expenses.index'),
+            ]);
+        }
+
+        foreach (\App\Models\ActivityLog::with('user')->latest()->limit(4)->get() as $log) {
+            $feed->push([
+                'dept' => 'Admin / System',
+                'color' => 'slate',
+                'actor' => $log->user?->name ?? 'System',
+                'title' => ucfirst((string) $log->action),
+                'detail' => (string) $log->description,
+                'time' => $log->created_at?->diffForHumans() ?? 'just now',
+                'ts' => $log->created_at?->timestamp ?? 0,
+                'url' => route('admin.audit.index'),
+            ]);
+        }
+
+        $liveFeed = $feed->sortByDesc('ts')->take(12)->values();
+
         return response()->json([
             'totalSales' => number_format($totalSales),
             'totalStockValue' => number_format($totalStockValue),
             'pendingPurchasesCount' => number_format($pendingPurchasesCount),
             'pendingSupplierPayments' => number_format($pendingSupplierPayments),
+            'liveFeed' => $liveFeed,
             'updatedAt' => now()->format('H:i:s'),
         ]);
     }

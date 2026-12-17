@@ -141,13 +141,13 @@
 
             <!-- Top Navigation Bar -->
             <header class="h-14 bg-white border-b border-[#E5EAF1] flex items-center justify-between px-4 sm:px-6 z-20 shrink-0">
-                <div class="flex items-center gap-3">
-                    <button @click="mobileSidebarOpen = !mobileSidebarOpen" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button @click="mobileSidebarOpen = !mobileSidebarOpen" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 shrink-0">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
-                    <div>
-                        <h1 class="text-sm font-bold text-[#1B2B45] leading-none">{{ $companySubtitle }}</h1>
-                        <p class="text-[10px] text-[#738198] font-medium mt-0.5">{{ $companyAddress }}</p>
+                    <div class="min-w-0">
+                        <h1 class="text-xs sm:text-sm font-bold text-[#1B2B45] leading-tight truncate">{{ $companySubtitle }}</h1>
+                        <p class="text-[10px] text-[#738198] font-medium truncate hidden sm:block">{{ $companyAddress }}</p>
                     </div>
                 </div>
 
@@ -220,7 +220,7 @@
                     </div>
 
                     <!-- Currency Switcher (BDT ৳ <-> USD $) -->
-                    <div class="relative hidden sm:block" x-data="{
+                    <div class="relative" x-data="{
                         cur: localStorage.getItem('jmcl_currency') || 'BDT',
                         rate: parseFloat(localStorage.getItem('jmcl_usd_rate') || '120'),
                         openRate: false,

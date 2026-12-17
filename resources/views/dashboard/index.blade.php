@@ -199,6 +199,17 @@
         </section>
 
         {{-- Financial & Stock Charts --}}
+        @php
+            $sortedCats = collect($categoriesStock)->sortByDesc('stock_valuation')->values();
+            $topCats = $sortedCats->take(5);
+            $otherVal = (float) $sortedCats->slice(5)->sum('stock_valuation');
+            $chartCats = $topCats->map(fn($c) => ['name' => $c->name, 'val' => (float) $c->stock_valuation])->values();
+            if ($otherVal > 0) {
+                $chartCats->push(['name' => 'Other Categories', 'val' => $otherVal]);
+            }
+            $catColors = ['#0F172A', '#1E40AF', '#3B82F6', '#D97706', '#10B981', '#94A3B8'];
+            $catGrandTotal = max(1, (float) $chartCats->sum('val'));
+        @endphp
         <div class="erp-charts">
             <article class="wide">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -213,14 +224,75 @@
                 </div>
                 <div><canvas id="trade"></canvas></div>
             </article>
-            <article>
-                <div class="mb-3">
+            <article class="flex flex-col justify-between">
+                <div class="mb-2">
                     <h3 class="text-sm font-bold text-[#0F172A]">Stock by Category</h3>
-                    <p class="text-xs text-[#64748B]">Current inventory valuation</p>
+                    <p class="text-xs text-[#64748B]">Top inventory valuation breakdown</p>
                 </div>
-                <div><canvas id="cats"></canvas></div>
+                <div class="relative h-40 my-1">
+                    <canvas id="cats"></canvas>
+                </div>
+                <ul class="mt-2 space-y-1.5 text-xs border-t border-[#E2E8F0] pt-2.5">
+                    @foreach($chartCats as $ci => $cc)
+                        @php $pct = round(($cc['val'] / $catGrandTotal) * 100, 1); @endphp
+                        <li class="flex items-center justify-between gap-2">
+                            <span class="flex items-center gap-2 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $catColors[$ci % count($catColors)] }}"></span>
+                                <span class="truncate text-[#475569] font-medium">{{ $cc['name'] }}</span>
+                            </span>
+                            <span class="shrink-0 font-mono font-semibold text-[#0F172A]">
+                                {{ $cur }}{{ number_format($cc['val']) }}
+                                <span class="text-[10px] text-[#64748B]">({{ $pct }}%)</span>
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
             </article>
         </div>
+
+        {{-- Live Cross-Department Activity Feed --}}
+        <section class="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs"
+                 x-data="jmclLiveActivity()"
+                 x-init="init()">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <div>
+                        <h3 class="text-sm font-bold text-[#0F172A]">{{ __('Live Department Activity') }}</h3>
+                        <p class="text-[11px] text-[#64748B]">Real-time stream across Store, Production, Purchase, Sales, Accounts &amp; Admin &bull; Synced <span class="font-mono" x-text="updatedAt"></span></p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1 text-[11px] font-semibold">
+                    <template x-for="tab in ['All', 'Store', 'Production', 'Purchase', 'Sales', 'Accounts', 'Admin']" :key="tab">
+                        <button type="button" @click="deptFilter = tab"
+                                :class="deptFilter === tab ? 'erp-btn-indigo' : 'bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0] hover:text-[#0F172A]'"
+                                class="px-2.5 py-1 rounded-md transition" x-text="tab"></button>
+                    </template>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <template x-if="loading">
+                    <div class="col-span-full py-6 text-center text-xs text-[#64748B]">Loading live department activity...</div>
+                </template>
+                <template x-for="(item, idx) in filteredFeed" :key="idx">
+                    <a :href="item.url" class="flex items-start justify-between gap-3 p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#93C5FD] transition">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#EFF6FF] text-[#1E40AF]" x-text="item.dept"></span>
+                                <span class="text-[10px] text-[#64748B] truncate" x-text="item.actor"></span>
+                            </div>
+                            <p class="text-xs font-bold text-[#0F172A] truncate" x-text="item.title"></p>
+                            <p class="text-[11px] text-[#64748B] truncate" x-text="item.detail"></p>
+                        </div>
+                        <span class="shrink-0 text-[10px] font-mono text-[#64748B] whitespace-nowrap" x-text="item.time"></span>
+                    </a>
+                </template>
+            </div>
+        </section>
 
         {{-- Department Operations & Low Stock --}}
         <div class="erp-dept">
@@ -261,6 +333,33 @@
     </div>
 
     <script>
+        window.jmclLiveActivity = function () {
+            return {
+                feed: [],
+                deptFilter: 'All',
+                updatedAt: @json(now()->format('H:i:s')),
+                loading: true,
+                init() {
+                    this.loadFeed();
+                    setInterval(() => { if (!document.hidden) this.loadFeed(); }, 15000);
+                },
+                async loadFeed() {
+                    try {
+                        const res = await fetch(@json(route('dashboard.live-pulse')), { headers: { 'Accept': 'application/json' } });
+                        if (!res.ok) return;
+                        const d = await res.json();
+                        this.feed = d.liveFeed || [];
+                        this.updatedAt = d.updatedAt || this.updatedAt;
+                    } catch {}
+                    this.loading = false;
+                },
+                get filteredFeed() {
+                    if (this.deptFilter === 'All') return this.feed;
+                    return this.feed.filter(i => i.dept.toLowerCase().includes(this.deptFilter.toLowerCase()));
+                }
+            };
+        };
+
         document.addEventListener('DOMContentLoaded', () => {
             const run = document.getElementById('ai-run'), out = document.getElementById('ai-out');
             run.onclick = async () => {
@@ -276,8 +375,8 @@
             if (!window.Chart) return;
             const cur = @json($cur);
             const months = @json($chartMonths), sales = @json($salesChartData), buys = @json($purchasesChartData);
-            const catLabels = @json($categoriesStock->pluck('name')->values());
-            const catVals = @json($categoriesStock->pluck('stock_valuation')->values());
+            const catLabels = @json($chartCats->pluck('name')->values());
+            const catVals = @json($chartCats->pluck('val')->values());
             const activeSym = () => (window.jmclCurrencySymbol ? window.jmclCurrencySymbol() : cur);
             const convArr = arr => (window.jmclGetCurrency && window.jmclGetCurrency() === 'USD')
                 ? arr.map(v => Math.round((Number(v || 0) / (window.jmclGetRate() || 120)) * 100) / 100)
@@ -307,15 +406,15 @@
                 type: 'doughnut',
                 options: {
                     maintainAspectRatio: false,
-                    cutout: '64%',
+                    cutout: '68%',
                     plugins: {
-                        legend: { position: 'bottom' },
+                        legend: { display: false },
                         tooltip: { callbacks: { label: ctx => ctx.label + ': ' + activeSym() + Number(ctx.raw || 0).toLocaleString() } }
                     }
                 },
                 data: {
                     labels: catLabels,
-                    datasets: [{ data: convArr(catVals), backgroundColor: ['#0F172A','#1E40AF','#3B82F6','#93C5FD','#D97706','#FCD34D'] }]
+                    datasets: [{ data: convArr(catVals), backgroundColor: @json($catColors), borderWidth: 1 }]
                 }
             });
             let activeMonthsCount = 12;
