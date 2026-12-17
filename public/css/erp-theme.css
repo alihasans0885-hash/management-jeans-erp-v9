@@ -1,13 +1,16 @@
-/* JMCL Enterprise ERP Design System — Clean Slate & Navy */
+/* JMCL Enterprise ERP Design System — SAP Fiori / Dynamics 365 Inspired */
 :root {
-  --ink: #0F172A;
+  --ink: #172033;
   --ink-2: #475569;
-  --muted: #64748B;
-  --indigo: #1E40AF;
-  --indigo-d: #1E3A8A;
-  --accent: #D97706;
-  --line: #E2E8F0;
-  --wash: #F8FAFC;
+  --muted: #748096;
+  --indigo: #315ECA;
+  --indigo-d: #172641;
+  --navy: #101C32;
+  --accent: #E6A23C;
+  --success: #159B72;
+  --danger: #D94B55;
+  --line: #E6EAF0;
+  --wash: #F5F7FB;
 }
 
 body, main, .bg-\[\#F4F7FB\] {
@@ -89,14 +92,25 @@ button:focus-visible {
 
 /* Sidebar */
 .erp-side {
-  background: #0F172A;
+  background: var(--navy);
   color: #94A3B8;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
+  transition: width 200ms ease, transform 200ms ease;
 }
 .erp-brand {
-  padding: 1rem 1.125rem;
+  padding: 0.875rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  color: #F8FAFC;
+  color: #FFFFFF;
+}
+.erp-brand-logo {
+  background-color: #FFFFFF !important;
+  padding: 4px 6px !important;
+  border-radius: 6px !important;
+  object-fit: contain !important;
+  max-height: 36px;
+  max-width: 105px;
+  width: auto;
+  flex-shrink: 0;
 }
 .erp-brand b {
   display: block;
@@ -144,10 +158,10 @@ button:focus-visible {
   color: #FFFFFF;
 }
 .erp-side a.on {
-  background: rgba(37, 99, 235, 0.22);
+  background: var(--indigo-d);
   color: #FFFFFF;
   font-weight: 600;
-  box-shadow: inset 3px 0 0 #3B82F6;
+  box-shadow: inset 3px 0 0 var(--indigo);
 }
 .erp-side svg {
   width: 1rem;
@@ -545,4 +559,7 @@ html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-\[\#172A4A
 html.dark .text-slate-600, html.dark .text-slate-500, html.dark .text-\[\#5B6B85\], html.dark .erp-dept dt { color: #94A3B8 !important; }
 html.dark .bg-slate-100 { background-color: #1E293B !important; color: #E2E8F0 !important; }
 html.dark .bg-indigo-50 { background-color: rgba(30, 64, 175, 0.25) !important; color: #93C5FD !important; }
+html.dark .bg-rose-50 { background-color: rgba(217, 75, 85, 0.22) !important; color: #FDA4AF !important; }
+html.dark .bg-emerald-50 { background-color: rgba(21, 155, 114, 0.22) !important; color: #6EE7B7 !important; }
+html.dark .bg-amber-50 { background-color: rgba(230, 162, 60, 0.22) !important; color: #FCD34D !important; }
 html.dark .text-indigo-700, html.dark .text-indigo-600 { color: #93C5FD !important; }

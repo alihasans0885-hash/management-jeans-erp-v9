@@ -1,72 +1,111 @@
 @php
     $org = $sidebarOrg ?? [];
     $companyName = $org['name'] ?? 'JMCL';
-    $companyTagline = $org['tagline'] ?? 'Jeans Manufacturing Company';
+    $companyTagline = $org['tagline'] ?? 'Jeans Manufacturing Company Ltd.';
     $companyLogo = $org['logo'] ?? null;
     $badges = $sidebarBadges ?? [];
 
-    // Group Active States
-    $g1Active = request()->routeIs('dashboard', 'pos.*');
-    $g2Active = request()->routeIs('requisitions.*', 'approvals.*') || (request()->routeIs('purchases.*') && request('status') === 'pending');
-    $g3Active = request()->routeIs('scanner.*', 'barcodes.*', 'fabric-rolls.*', 'boxes.*', 'warehouses.*', 'inventory.*', 'products.*', 'categories.*', 'transfers.*');
-    $g4Active = (request()->routeIs('purchases.*') && request('status') !== 'pending') || request()->routeIs('suppliers.*', 'purchases.quotations*');
-    $g5Active = request()->routeIs('production.*', 'boms.*', 'qc.*');
-    $g6Active = request()->routeIs('transport.*', 'challans.*');
-    $g7Active = request()->routeIs('sales.*', 'customers.*', 'returns.*');
-    $g8Active = request()->routeIs('accounts.*', 'expenses.*', 'journals.*', 'reports.financial*');
-    $g9Active = request()->routeIs('maintenance.*', 'it_assets.*', 'employees.*', 'services.*', 'projects.*', 'reports.index');
-    $g10Active = request()->routeIs('washing.*', 'dyeing.*');
-    $g11Active = request()->routeIs('admin.*', 'settings.*');
-
     $user = auth()->user();
     $canAccessAdmin = $user && ($user->isSuperAdmin() || $user->hasRole('admin') || $user->hasRole('Super Admin') || $user->hasPermissionTo('access-admin-panel'));
-@endphp
-@php
-    // Heading => [route, icon, label, badge key]
-    // Only what a jeans factory uses daily. Other modules stay reachable by URL.
+
     $menu = [
-        'Overview' => [['dashboard','layout-dashboard','Dashboard'],['reports.index','bar-chart-3','Reports']],
-        'Store' => [['inventory.index','package','Stock','low_stock'],['fabric-rolls.index','layers','Fabric rolls'],['products.index','shirt','Products'],['requisitions.index','clipboard-list','Requisitions','pending_requisitions'],['barcodes.labels','qr-code','QR & barcode labels']],
-        'Purchase' => [['purchases.index','shopping-bag','Purchases','pending_purchases'],['suppliers.index','truck','Suppliers'],['approvals.index','check-circle','Approvals','pending_approvals']],
-        'Production' => [['production.index','factory','Production orders','active_production'],['floor-tracker.index','activity','Shop-floor tracker'],['boms.index','list','Bill of materials'],['costing.index','calculator','Style costing & margin'],['washing.dashboard','droplets','Washing','active_washing'],['dyeing.dashboard','palette','Dyeing','active_dyeing'],['qc.index','shield-check','Quality control','pending_qc']],
-        'Sales & delivery' => [['sales.index','receipt','Sales'],['customers.index','users','Buyers'],['challans.index','file-check','Delivery challans']],
-        'Accounts' => [['accounts.index','landmark','Chart of accounts'],['expenses.index','wallet','Expenses'],['journals.index','book-open','Journals'],['reports.financial','trending-up','Financial reports']],
-        'People & machines' => [['employees.index','id-card','Employees'],['it_assets.index','monitor','IT assets'],['services.index','life-buoy','Support tickets'],['maintenance.index','wrench','Maintenance']],
+        'Executive' => [
+            ['dashboard', 'layout-dashboard', 'Executive dashboard'],
+            ['reports.index', 'bar-chart-3', 'Reports'],
+        ],
+        'Operations' => [
+            ['inventory.index', 'package', 'Stock', 'low_stock'],
+            ['fabric-rolls.index', 'layers', 'Fabric rolls'],
+            ['products.index', 'shirt', 'Products'],
+            ['requisitions.index', 'clipboard-list', 'Requisitions', 'pending_requisitions'],
+            ['barcodes.labels', 'qr-code', 'QR & barcode labels'],
+        ],
+        'Purchase' => [
+            ['purchases.index', 'shopping-bag', 'Purchase orders', 'pending_purchases'],
+            ['suppliers.index', 'truck', 'Suppliers'],
+            ['approvals.index', 'check-circle', 'Approvals', 'pending_approvals'],
+        ],
+        'Production' => [
+            ['production.index', 'factory', 'Production orders', 'active_production'],
+            ['floor-tracker.index', 'activity', 'Shop-floor tracker'],
+            ['boms.index', 'list', 'Bill of materials'],
+            ['costing.index', 'calculator', 'Style costing & margin'],
+            ['washing.dashboard', 'droplets', 'Washing', 'active_washing'],
+            ['dyeing.dashboard', 'palette', 'Dyeing', 'active_dyeing'],
+            ['qc.index', 'shield-check', 'Quality control', 'pending_qc'],
+        ],
+        'Sales & Delivery' => [
+            ['sales.index', 'receipt', 'Sales'],
+            ['customers.index', 'users', 'Buyers'],
+            ['challans.index', 'file-check', 'Delivery challans'],
+        ],
+        'Accounts' => [
+            ['accounts.index', 'landmark', 'Chart of accounts'],
+            ['expenses.index', 'wallet', 'Expenses'],
+            ['journals.index', 'book-open', 'Journals'],
+            ['reports.financial', 'trending-up', 'Financial reports'],
+        ],
+        'People & IT' => [
+            ['employees.index', 'id-card', 'Employees'],
+            ['it_assets.index', 'monitor', 'IT assets'],
+            ['services.index', 'life-buoy', 'Support tickets'],
+            ['maintenance.index', 'wrench', 'Maintenance'],
+        ],
     ];
     if ($canAccessAdmin) {
         $menu['Administration'] = [
-            ['admin.dashboard','shield','Admin control center'],
-            ['admin.access.index','key-round','Staff access'],
-            ['admin.users.index','user-cog','Users'],
-            ['admin.roles.index','key','Roles & matrix'],
-            ['admin.departments.index','building-2','Departments'],
-            ['admin.backups.index','database-backup','Backups'],
-            ['admin.audit.index','history','Audit logs'],
-            ['settings.index','settings','Settings'],
+            ['admin.dashboard', 'shield', 'Admin control center'],
+            ['admin.access.index', 'key-round', 'Staff access'],
+            ['admin.users.index', 'user-cog', 'Users'],
+            ['admin.roles.index', 'key', 'Roles & matrix'],
+            ['admin.departments.index', 'building-2', 'Departments'],
+            ['admin.backups.index', 'database-backup', 'Backups'],
+            ['admin.audit.index', 'history', 'Audit logs'],
+            ['settings.index', 'settings', 'Settings'],
         ];
+    }
+
+    $hasDeptDashboards = false;
+    foreach (\App\Http\Controllers\DepartmentDashboardController::NAMES as $dk => $dl) {
+        if ($user?->hasPermissionTo("$dk.dashboard")) {
+            $hasDeptDashboards = true;
+            break;
+        }
     }
 @endphp
 <aside :class="{ 'w-64': sidebarOpen, 'w-[72px]': !sidebarOpen, 'translate-x-0': mobileSidebarOpen, '-translate-x-full lg:translate-x-0': !mobileSidebarOpen }"
        class="erp-side fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0">
-    <div class="erp-brand flex items-center gap-2.5">
-        @if($companyLogo)
-            <img src="{{ $companyLogo }}" alt="{{ $companyName }}" class="w-8 h-8 rounded-lg object-cover bg-white shrink-0">
-        @endif
-        <div class="min-w-0">
-            <b class="truncate">{{ $companyName }}</b>
-            <span x-show="sidebarOpen || mobileSidebarOpen" class="truncate">{{ $companyTagline }}</span>
-        </div>
-    </div>
-    <nav>
-        @foreach (\App\Http\Controllers\DepartmentDashboardController::NAMES as $key => $label)
-            @if ($user?->hasPermissionTo("$key.dashboard"))
-                <a href="{{ route('department.dashboard', $key) }}" title="{{ $label }} dashboard" @class(['on' => request()->is("department/$key")])>
-                    <i data-lucide="bar-chart-3"></i><span x-show="sidebarOpen || mobileSidebarOpen">{{ $label }} dashboard</span>
-                </a>
+    <div class="erp-brand flex items-center justify-between gap-2">
+        <a href="{{ route('dashboard') }}" class="erp-brand-link" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;padding:0;background:transparent;color:#FFFFFF;">
+            @if($companyLogo)
+                <img src="{{ $companyLogo }}" alt="{{ $companyName }}" class="erp-brand-logo">
             @endif
-        @endforeach
+            <div style="min-width:0;flex:1;" x-show="sidebarOpen || mobileSidebarOpen">
+                <b style="color:#FFFFFF;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $companyName }}</b>
+                <span style="color:#94A3B8;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $companyTagline }}</span>
+            </div>
+        </a>
+        <button type="button" @click="toggleSidebar()" class="hidden lg:inline-flex !w-7 !h-7 !p-0 items-center justify-center rounded-md text-slate-400 hover:text-white shrink-0" title="Toggle Sidebar">
+            <i data-lucide="panel-left-close" class="w-4 h-4" x-show="sidebarOpen"></i>
+            <i data-lucide="panel-left-open" class="w-4 h-4" x-show="!sidebarOpen" x-cloak></i>
+        </button>
+    </div>
+
+    <nav>
+        @if($hasDeptDashboards)
+            <h2 x-show="sidebarOpen || mobileSidebarOpen">{{ __('Management') }}</h2>
+            @foreach (\App\Http\Controllers\DepartmentDashboardController::NAMES as $key => $label)
+                @if ($user?->hasPermissionTo("$key.dashboard"))
+                    <a href="{{ route('department.dashboard', $key) }}" title="{{ $label }} dashboard" @class(['on' => request()->is("department/$key")])>
+                        <i data-lucide="bar-chart-3"></i>
+                        <span x-show="sidebarOpen || mobileSidebarOpen">{{ __($label . ' dashboard') }}</span>
+                    </a>
+                @endif
+            @endforeach
+        @endif
+
         @foreach ($menu as $heading => $links)
-            <h2 x-show="sidebarOpen || mobileSidebarOpen">{{ $heading }}</h2>
+            <h2 x-show="sidebarOpen || mobileSidebarOpen">{{ __($heading) }}</h2>
             @foreach ($links as $link)
                 @php $module = \App\Http\Middleware\DepartmentAccess::moduleFor((string) parse_url(Route::has($link[0]) ? route($link[0], [], false) : '', PHP_URL_PATH)); @endphp
                 @if (Route::has($link[0]) && ($user?->isSuperAdmin() || ($heading === 'Administration' && $canAccessAdmin) || ($module && $user?->hasPermissionTo("$module.view"))))
@@ -81,8 +120,9 @@
             @endforeach
         @endforeach
     </nav>
+
     <form method="POST" action="{{ route('logout') }}">
         @csrf
-        <button type="submit"><i data-lucide="log-out"></i><span x-show="sidebarOpen || mobileSidebarOpen">{{ __('Log out') }}</span></button>
+        <button type="submit" title="Log out"><i data-lucide="log-out"></i><span x-show="sidebarOpen || mobileSidebarOpen">{{ __('Log out') }}</span></button>
     </form>
 </aside>
