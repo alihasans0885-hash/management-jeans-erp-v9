@@ -75,21 +75,17 @@
 @endphp
 <aside :class="{ 'w-64': sidebarOpen, 'w-[72px]': !sidebarOpen, 'translate-x-0': mobileSidebarOpen, '-translate-x-full lg:translate-x-0': !mobileSidebarOpen }"
        class="erp-side fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0">
-    <div class="erp-brand" :style="(!sidebarOpen && !mobileSidebarOpen) ? 'display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 8px;' : 'display:flex;align-items:center;justify-content:space-between;gap:8px;'">
-        <a href="{{ route('dashboard') }}" style="display:flex;align-items:center;gap:10px;min-width:0;width:auto;padding:0;background:transparent;color:#FFFFFF;" :style="(!sidebarOpen && !mobileSidebarOpen) ? 'justify-content:center;' : 'flex:1;'">
+    <div class="erp-brand" style="display:flex;align-items:center;overflow:hidden;" :style="(!sidebarOpen && !mobileSidebarOpen) ? 'justify-content:center;padding:12px 8px;' : 'justify-content:flex-start;padding:14px 16px;'">
+        <a href="{{ route('dashboard') }}" style="display:flex;align-items:center;gap:10px;min-width:0;width:100%;padding:0;background:transparent;color:#FFFFFF;" :style="(!sidebarOpen && !mobileSidebarOpen) ? 'justify-content:center;' : ''">
             @if($companyLogo)
                 <img src="{{ $companyLogo }}" alt="Jeans Manufacturing Company Ltd." class="erp-brand-logo"
-                     :style="(!sidebarOpen && !mobileSidebarOpen) ? 'max-width:44px;max-height:28px;padding:2px;' : ''">
+                     :style="(!sidebarOpen && !mobileSidebarOpen) ? 'max-width:44px;max-height:28px;padding:2px;' : 'max-width:78px;max-height:34px;'">
             @endif
             <div style="min-width:0;flex:1;" x-show="sidebarOpen || mobileSidebarOpen">
-                <b style="color:#FFFFFF;font-size:13px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Jeans Manufacturing</b>
-                <span style="color:#94A3B8;font-size:10.5px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Company Ltd. (JMCL)</span>
+                <b style="color:#FFFFFF;font-size:13px;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Jeans Manufacturing</b>
+                <span style="color:#94A3B8;font-size:10.5px;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Company Ltd. (JMCL)</span>
             </div>
         </a>
-        <button type="button" @click="toggleSidebar()" class="erp-brand-toggle hidden lg:inline-flex" title="Toggle Sidebar">
-            <i data-lucide="panel-left-close" class="w-4 h-4" x-show="sidebarOpen"></i>
-            <i data-lucide="panel-left-open" class="w-4 h-4" x-show="!sidebarOpen" x-cloak></i>
-        </button>
     </div>
 
     <nav>
