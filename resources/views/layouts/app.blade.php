@@ -158,9 +158,9 @@
                 </div>
 
                 <!-- Global Search & Header Actions -->
-                <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-2 shrink-0">
                     <!-- Live Global Search -->
-                    <div class="relative hidden sm:block w-72"
+                    <div class="relative hidden xl:block w-60"
                          x-data="{
                              q: '',
                              open: false,
@@ -211,7 +211,7 @@
                     </div>
 
                     <!-- Warehouse Selector -->
-                    <div class="relative hidden md:block" x-data="{ open: false }">
+                    <div class="relative hidden xl:block" x-data="{ open: false }">
                         <button @click="open = !open" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5EAF1] bg-white text-xs font-semibold text-[#1B2B45] hover:bg-slate-50">
                             <i data-lucide="warehouse" class="w-3.5 h-3.5 text-[#3478F6]"></i>
                             <span x-text="selectedWarehouse" class="max-w-[140px] truncate">Central RM Store</span>
@@ -271,7 +271,7 @@
                     </button>
 
                     <!-- Fullscreen Toggle -->
-                    <button @click="toggleFullscreen()" class="p-1.5 rounded-lg border border-[#E5EAF1] text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition" title="Toggle Fullscreen">
+                    <button @click="toggleFullscreen()" class="hidden md:inline-flex p-1.5 rounded-lg border border-[#E5EAF1] text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition" title="Toggle Fullscreen">
                         <i data-lucide="maximize" class="w-4 h-4"></i>
                     </button>
 

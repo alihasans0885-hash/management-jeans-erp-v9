@@ -18,11 +18,21 @@ body, main, .bg-\[\#F4F7FB\] {
   color: var(--ink);
 }
 
-/* Clean Top Header */
+/* Clean Top Header & Zoom Stability */
+html, body {
+  overflow-x: hidden;
+}
 body > div header.h-14 {
-  height: 3.5rem;
+  min-height: 3.5rem;
+  height: auto;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
   border-bottom: 1px solid var(--line);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+header.h-14 button,
+header.h-14 a {
+  white-space: nowrap;
 }
 
 .bg-\[\#3478F6\], .bg-blue-600 { background-color: var(--indigo) !important; }
