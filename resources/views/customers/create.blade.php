@@ -42,11 +42,11 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Credit Limit ($)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Credit Limit ({{ $org['currency_symbol'] ?? '৳' }})</label>
                     <input type="number" step="0.01" name="credit_limit" value="10000" class="w-full py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Opening Balance Due ($)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Opening Balance Due ({{ $org['currency_symbol'] ?? '৳' }})</label>
                     <input type="number" step="0.01" name="opening_balance" value="0.00" class="w-full py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
                 </div>
             </div>

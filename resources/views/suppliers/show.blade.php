@@ -34,7 +34,7 @@
                 <form action="{{ route('suppliers.payment', $supplier->id) }}" method="POST" class="space-y-4 text-xs">
                     @csrf
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">Disbursement Amount ($) *</label>
+                        <label class="block font-bold text-slate-700 mb-1">Disbursement Amount ({{ $org['currency_symbol'] ?? '৳' }}) *</label>
                         <input type="number" step="0.01" min="0.01" max="{{ $supplier->current_balance }}" name="amount" value="{{ $supplier->current_balance }}" required
                                class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-bold text-sm">
                     </div>

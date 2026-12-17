@@ -1,4 +1,4 @@
-﻿<x-app-layout>
+<x-app-layout>
     <x-slot name="title">New Store Requisition - JMCL - Jeans Manufacturing Company Ltd.</x-slot>
     <x-slot name="headerTitle">Create Department Store Requisition</x-slot>
 

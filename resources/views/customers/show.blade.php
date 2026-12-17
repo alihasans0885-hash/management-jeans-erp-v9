@@ -34,7 +34,7 @@
                 <form action="{{ route('customers.payment', $customer->id) }}" method="POST" class="space-y-4 text-xs">
                     @csrf
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">Amount to Collect ($) *</label>
+                        <label class="block font-bold text-slate-700 mb-1">Amount to Collect ({{ $org['currency_symbol'] ?? '৳' }}) *</label>
                         <input type="number" step="0.01" min="0.01" max="{{ $customer->current_balance }}" name="amount" value="{{ $customer->current_balance }}" required
                                class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-bold text-sm">
                     </div>

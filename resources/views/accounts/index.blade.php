@@ -46,7 +46,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">Transfer Amount ($) *</label>
+                        <label class="block font-bold text-slate-700 mb-1">Transfer Amount ({{ $org['currency_symbol'] ?? '৳' }}) *</label>
                         <input type="number" step="0.01" min="0.01" name="amount" required placeholder="0.00" class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold">
                     </div>
                     <div>
@@ -101,7 +101,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block font-bold text-slate-700 mb-1">Opening Balance ($)</label>
+                            <label class="block font-bold text-slate-700 mb-1">Opening Balance ({{ $org['currency_symbol'] ?? '৳' }})</label>
                             <input type="number" step="0.01" name="opening_balance" value="0.00" class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 font-mono">
                         </div>
                     </div>

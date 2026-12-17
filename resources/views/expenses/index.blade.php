@@ -50,7 +50,7 @@
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block font-bold text-slate-700 mb-1">Amount ($) *</label>
+                            <label class="block font-bold text-slate-700 mb-1">Amount ({{ $org['currency_symbol'] ?? '৳' }}) *</label>
                             <input type="number" step="0.01" min="0.01" name="amount" required placeholder="0.00" class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 font-bold text-sm">
                         </div>
                         <div>

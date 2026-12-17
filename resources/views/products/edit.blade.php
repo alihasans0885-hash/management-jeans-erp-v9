@@ -59,17 +59,17 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Cost Price ($) *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Cost Price ({{ $org['currency_symbol'] ?? '৳' }}) *</label>
                     <input type="number" step="0.01" name="cost_price" value="{{ $product->cost_price }}" required
                            class="w-full py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Selling Price ($) *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Selling Price ({{ $org['currency_symbol'] ?? '৳' }}) *</label>
                     <input type="number" step="0.01" name="selling_price" value="{{ $product->selling_price }}" required
                            class="w-full py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 font-bold text-[#635BFF]">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Wholesale Price ($)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Wholesale Price ({{ $org['currency_symbol'] ?? '৳' }})</label>
                     <input type="number" step="0.01" name="wholesale_price" value="{{ $product->wholesale_price }}"
                            class="w-full py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
                 </div>

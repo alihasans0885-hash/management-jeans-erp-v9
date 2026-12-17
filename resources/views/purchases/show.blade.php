@@ -23,6 +23,10 @@
                     <span>Return to Vendor</span>
                 </button>
             @endif
+            <a href="{{ route('print.thermal-slip', ['type' => 'grn', 'id' => $purchase->id]) }}" target="_blank" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 shadow-xs">
+                <i data-lucide="receipt" class="w-4 h-4 text-amber-600"></i>
+                <span>Thermal GRN Slip</span>
+            </a>
             <a href="{{ route('documents.a4', ['type' => 'purchase', 'id' => $purchase->id]) }}" target="_blank" class="px-3.5 py-2 rounded-xl bg-[#254B85] text-white text-xs font-bold hover:bg-[#1B3A6B] transition flex items-center gap-1.5 shadow-xs">
                 <i data-lucide="file-text" class="w-4 h-4"></i>
                 <span>A4 PDF PO</span>

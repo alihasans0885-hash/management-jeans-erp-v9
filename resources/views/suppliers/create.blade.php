@@ -46,7 +46,7 @@
                     <input type="text" name="tax_id" placeholder="SUP-TX-9901" class="w-full py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Opening Payable Due ($)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Opening Payable Due ({{ $org['currency_symbol'] ?? '৳' }})</label>
                     <input type="number" step="0.01" name="opening_balance" value="0.00" class="w-full py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
                 </div>
             </div>

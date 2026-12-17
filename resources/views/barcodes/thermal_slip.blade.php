@@ -173,9 +173,10 @@
 
         <div class="double-line"></div>
 
-        <!-- Barcode -->
-        <div class="barcode-container text-center" style="margin: 8px 0;">
-            {!! $slip['barcode_svg'] !!}
+        <!-- Barcode & QR Code -->
+        <div class="barcode-container text-center" style="margin: 8px 0; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <div id="thermal-qr" style="width:48px; height:48px; flex-shrink:0;"></div>
+            <div style="flex:1; min-width:0;">{!! $slip['barcode_svg'] !!}</div>
         </div>
 
         <div class="dashed-line"></div>
@@ -190,5 +191,20 @@
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        if (window.QRCode) {
+            new QRCode(document.getElementById('thermal-qr'), {
+                text: @json($slip['barcode']),
+                width: 96,
+                height: 96,
+                correctLevel: QRCode.CorrectLevel.M
+            });
+            document.querySelectorAll('#thermal-qr img, #thermal-qr canvas').forEach(el => {
+                el.style.width = '48px';
+                el.style.height = '48px';
+            });
+        }
+    </script>
 </body>
 </html>
