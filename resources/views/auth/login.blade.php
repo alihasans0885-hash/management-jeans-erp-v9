@@ -36,13 +36,15 @@
     @endif
     <style>
         *, *::before, *::after { box-sizing: border-box; }
-        html, body { height: 100%; margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        html { min-height: 100%; overflow-x: hidden; }
         body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 24px;
+            flex-direction: column;
+            min-height: 100dvh;
+            padding: 16px;
+            overflow-x: hidden;
             background: radial-gradient(circle at 15% 15%, #172641 0%, #0C1526 55%, #070C17 100%);
             color: #172033;
         }
@@ -50,8 +52,9 @@
         .login-shell {
             width: 100%;
             max-width: 920px;
+            margin: auto;
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             border-radius: 18px;
             overflow: hidden;
             background: #FFFFFF;
@@ -119,9 +122,16 @@
             flex-direction: column;
             justify-content: center;
         }
-        @media (max-width: 520px) {
-            .login-brand { padding: 26px 22px; }
-            .login-form-pane { padding: 28px 22px; }
+        @media (max-width: 819px) {
+            body { padding: 12px; }
+            .login-brand { padding: 20px 20px; gap: 0; }
+            .login-logo-row { margin-bottom: 10px; }
+            .login-brand h1 { font-size: 17px; }
+            .login-brand .sub { font-size: 11.5px; margin-top: 4px; }
+            .login-features, .login-brand-foot { display: none; }
+            .login-form-pane { padding: 24px 20px; }
+            .login-form-pane h2 { font-size: 19px; }
+            .login-form-pane .hint { margin-bottom: 16px; }
         }
         .eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #315ECA; }
         .login-form-pane h2 { font-size: 21px; font-weight: 800; color: #172033; margin: 4px 0 4px; }
@@ -168,8 +178,9 @@
         .submit-btn:hover { background: #172641; }
         .demo-box { margin-top: 24px; padding-top: 18px; border-top: 1px solid #E6EAF0; }
         .demo-box p { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #748096; margin: 0 0 10px; }
-        .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
         .demo-card {
+            min-width: 0;
             text-align: left;
             padding: 9px 11px;
             border-radius: 10px;
