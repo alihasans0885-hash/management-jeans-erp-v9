@@ -34,10 +34,10 @@
                     <div class="w-9 h-9 rounded-xl bg-[#635BFF] text-white flex items-center justify-center font-bold">
                         <i data-lucide="layers" class="w-5 h-5"></i>
                     </div>
-                    <span class="text-xl font-bold tracking-tight text-slate-900">Ino<span class="text-[#635BFF]">Manage</span> ERP</span>
+                    <span class="text-xl font-bold tracking-tight text-slate-900">{{ $org['name'] ?? 'JMCL' }}</span>
                 </div>
-                <p class="text-xs text-slate-500">Enterprise Cloud Business Solutions</p>
-                <p class="text-xs text-slate-500">TAX / VAT: TAX-US-998241</p>
+                <p class="text-xs text-slate-500">{{ $org['tagline'] ?? 'Jeans Manufacturing Company Ltd.' }}</p>
+                <p class="text-xs text-slate-500">{{ $org['address'] ?? 'Dhaka, Bangladesh' }}</p>
                 <p class="text-xs text-slate-500 mt-1">Warehouse: <strong class="text-slate-800">{{ $sale->warehouse->name ?? 'Central Depot' }}</strong></p>
             </div>
 
@@ -144,7 +144,7 @@
 
         <!-- Footer Note -->
         <div class="mt-8 pt-4 border-t border-dashed border-slate-200 text-center text-[10px] text-slate-400">
-            <p>Thank you for doing business with InoManage Global ERP.</p>
+            <p>Thank you for doing business with {{ $org['name'] ?? 'JMCL' }}.</p>
         </div>
     </div>
     @include('partials.payment-form', ['invoice' => $sale, 'action' => route('sales.payment', $sale)])

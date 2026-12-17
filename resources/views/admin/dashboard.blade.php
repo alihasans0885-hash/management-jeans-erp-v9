@@ -127,7 +127,7 @@
                 @forelse($departments as $dept)
                 <div class="px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 transition">
                     <div class="flex items-center gap-3">
-                        <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-bold flex items-center justify-center">
+                        <span class="min-w-[5.25rem] px-2 h-7 rounded-lg bg-slate-100 text-slate-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
                             {{ $dept->code }}
                         </span>
                         <div>

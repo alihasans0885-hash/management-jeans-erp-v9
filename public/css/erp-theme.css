@@ -425,9 +425,10 @@ button:focus-visible {
 }
 
 /* Buttons & Export Toolbar */
-.erp-btn-indigo { background-color: var(--indigo) !important; color: #FFFFFF !important; }
-.erp-btn-indigo:hover { background-color: var(--indigo-d) !important; }
-.erp-btn-gold { background-color: var(--accent) !important; color: #FFFFFF !important; }
+.erp-btn-indigo, .bg-\[\#254B85\], .bg-\[\#1E40AF\] { background-color: var(--indigo) !important; color: #FFFFFF !important; }
+.erp-btn-indigo:hover, .hover\:bg-\[\#1B3A6B\]:hover { background-color: var(--indigo-d) !important; }
+.erp-btn-gold, .bg-\[\#D9902F\] { background-color: var(--accent) !important; color: #FFFFFF !important; }
+.bg-\[\#172A4A\] { background-color: #0F172A !important; color: #FFFFFF !important; }
 
 .erp-tools {
   display: flex;
@@ -532,3 +533,6 @@ html.dark main select, html.dark main textarea { background-color: #0F172A !impo
 html.dark .erp-tools button { background: #1E293B; color: #E2E8F0; border-color: #334155; }
 html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-\[\#172A4A\], html.dark .text-\[\#1B2B45\] { color: #F1F5F9 !important; }
 html.dark .text-slate-600, html.dark .text-slate-500, html.dark .text-\[\#5B6B85\], html.dark .erp-dept dt { color: #94A3B8 !important; }
+html.dark .bg-slate-100 { background-color: #1E293B !important; color: #E2E8F0 !important; }
+html.dark .bg-indigo-50 { background-color: rgba(30, 64, 175, 0.25) !important; color: #93C5FD !important; }
+html.dark .text-indigo-700, html.dark .text-indigo-600 { color: #93C5FD !important; }

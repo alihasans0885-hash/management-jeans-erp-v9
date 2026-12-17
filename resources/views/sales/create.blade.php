@@ -109,7 +109,7 @@
                             <div class="sm:col-span-3">
                                 <label class="text-[10px] font-semibold text-slate-400 block mb-0.5 sm:hidden">Unit Price</label>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-2 flex items-center text-slate-400 font-mono text-xs">$</span>
+                                    <span class="absolute inset-y-0 left-0 pl-2 flex items-center text-slate-400 font-mono text-xs">{{ $org['currency_symbol'] ?? '৳' }}</span>
                                     <input type="number" :name="'items['+index+'][unit_price]'" x-model.number="item.unit_price" @input="updateTotal()" min="0" step="0.01"
                                            class="w-full pl-6 pr-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-800 text-right font-mono">
                                 </div>
@@ -147,7 +147,7 @@
                 <div class="space-y-2 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <div class="flex justify-between text-slate-600">
                         <span>Subtotal:</span>
-                        <span class="font-bold text-slate-800">$<span x-text="subtotal.toFixed(2)"></span></span>
+                        <span class="font-bold text-slate-800">{{ $org['currency_symbol'] ?? '৳' }}<span x-text="subtotal.toFixed(2)"></span></span>
                     </div>
                     <div class="flex items-center justify-between text-slate-600">
                         <span>Discount:</span>
@@ -161,7 +161,7 @@
                     </div>
                     <div class="flex justify-between text-sm font-black text-slate-900 pt-2 border-t border-slate-200">
                         <span>Grand Total:</span>
-                        <span class="text-[#635BFF]">$<span x-text="grandTotal.toFixed(2)"></span></span>
+                        <span class="text-[#1E40AF]">{{ $org['currency_symbol'] ?? '৳' }}<span x-text="grandTotal.toFixed(2)"></span></span>
                     </div>
                     <div class="flex items-center justify-between text-slate-700 pt-2 border-t border-slate-200">
                         <span class="font-bold">Paid / Tendered:</span>

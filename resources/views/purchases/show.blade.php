@@ -81,7 +81,7 @@
     <div class="bg-white rounded-2xl shadow-sm border border-[#E5EAF2] p-8 max-w-4xl mx-auto printable-card">
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-slate-200">
             <div>
-                <span class="text-xl font-bold tracking-tight text-slate-900">Ino<span class="text-[#635BFF]">Manage</span> ERP</span>
+                <span class="text-xl font-bold tracking-tight text-slate-900">{{ $org['name'] ?? 'JMCL' }}</span>
                 <p class="text-xs text-slate-500 mt-1">Procurement Department</p>
                 <p class="text-xs text-slate-500">Target Warehouse: <strong class="text-slate-800">{{ $purchase->warehouse->name ?? 'Main WH' }}</strong></p>
             </div>
