@@ -1,0 +1,262 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ApprovalRequest;
+use App\Models\Category;
+use App\Models\Customer;
+use App\Models\Inventory;
+use App\Models\InventoryTransaction;
+use App\Models\Product;
+use App\Models\ProductionOrder;
+use App\Models\Purchase;
+use App\Models\Sale;
+use App\Models\StoreRequisition;
+use App\Models\Supplier;
+use App\Models\Warehouse;
+use App\Services\InventoryService;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class DashboardController extends Controller
+{
+    public function __construct(
+        protected InventoryService $inventoryService
+    ) {}
+
+    public function index(Request $request)
+    {
+        // 1. Total Stock Value & Inventory Metrics
+        $totalStockValue = (float) DB::table('inventories')
+            ->join('products', 'inventories.product_id', '=', 'products.id')
+            ->selectRaw('COALESCE(SUM(inventories.quantity * products.cost_price), 0) as val')
+            ->value('val');
+
+        $totalProductsCount = Product::count();
+        $totalInventoryUnits = (float) Inventory::sum('quantity');
+
+        // 2. Total Sales & Growth Metrics
+        $totalSales = (float) Sale::sum('total_amount');
+        $salesCount = Sale::count();
+
+        $currentMonthSales = (float) Sale::whereMonth('date', now()->month)
+            ->whereYear('date', now()->year)
+            ->sum('total_amount');
+
+        $lastMonthSales = (float) Sale::whereMonth('date', now()->subMonth()->month)
+            ->whereYear('date', now()->subMonth()->year)
+            ->sum('total_amount');
+
+        $salesGrowth = 0.0;
+        if ($lastMonthSales > 0) {
+            $salesGrowth = round((($currentMonthSales - $lastMonthSales) / $lastMonthSales) * 100, 1);
+        } elseif ($currentMonthSales > 0) {
+            $salesGrowth = 100.0;
+        }
+
+        // 3. Purchase Metrics & Today's Purchases
+        $pendingPurchasesCount = Purchase::whereIn('status', ['pending', 'ordered'])->count();
+        $pendingPurchasesAmount = (float) Purchase::whereIn('status', ['pending', 'ordered'])->sum('total_amount');
+        $pendingSupplierPayments = (float) Purchase::where('payment_status', '!=', 'paid')->sum('due_amount');
+        $todayPurchasesAmount = (float) Purchase::whereDate('date', now()->toDateString())->sum('total_amount');
+
+        // 4. Requisitions & Production Metrics
+        $pendingRequisitionsCount = StoreRequisition::whereIn('status', ['submitted', 'pending_approval'])->count();
+        $todayProductionUnits = (float) ProductionOrder::whereDate('created_at', now()->toDateString())->sum('produced_quantity');
+        $activeProductionOrdersCount = ProductionOrder::whereIn('status', ['in_production', 'material_issued'])->count();
+        $totalProductionOrdersCount = ProductionOrder::count();
+
+        // 5. Low Stock & Critical Stock Alerts
+        $lowStockQuery = Product::with(['category', 'inventories.warehouse'])
+            ->select('products.*')
+            ->selectSub(function ($query) {
+                $query->from('inventories')
+                    ->whereColumn('inventories.product_id', 'products.id')
+                    ->selectRaw('COALESCE(SUM(quantity), 0)');
+            }, 'total_stock')
+            ->whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM inventories WHERE inventories.product_id = products.id) <= products.reorder_level');
+
+        $lowStockItems = (clone $lowStockQuery)->orderBy('total_stock', 'asc')->get();
+        $lowStockCount = $lowStockItems->count();
+        $criticalStockCount = $lowStockItems->filter(fn($p) => $p->total_stock <= ($p->reorder_level / 2))->count();
+
+        // 6. Stock by Warehouse Breakdown
+        $warehouses = $this->inventoryService->getWarehouseValuation();
+
+        // 7. Stock by Category Breakdown
+        $categoriesStock = Category::with('products.inventories')
+            ->get()
+            ->map(function ($cat) {
+                $stockVal = 0;
+                $prodCount = $cat->products->count();
+                foreach ($cat->products as $p) {
+                    $qty = $p->inventories->sum('quantity');
+                    $stockVal += ($qty * $p->cost_price);
+                }
+                $cat->stock_valuation = $stockVal;
+                $cat->product_count = $prodCount;
+                return $cat;
+            })
+            ->filter(fn($c) => $c->stock_valuation > 0 || $c->product_count > 0)
+            ->values();
+
+        $categoryTotalVal = $categoriesStock->sum('stock_valuation');
+        $categoriesStock->transform(function ($c) use ($categoryTotalVal) {
+            $c->percentage = $categoryTotalVal > 0 ? round(($c->stock_valuation / $categoryTotalVal) * 100, 1) : 0;
+            return $c;
+        });
+
+        // 8. Monthly Sales & Purchases Analytics (Past 12 Months)
+        $chartMonths = [];
+        $salesChartData = [];
+        $purchasesChartData = [];
+        $inventoryTrendData = [];
+
+        for ($i = 11; $i >= 0; $i--) {
+            $date = Carbon::now()->subMonths($i);
+            $monthKey = $date->format('M Y');
+            $chartMonths[] = $monthKey;
+
+            $monthSales = (float) Sale::whereMonth('date', $date->month)
+                ->whereYear('date', $date->year)
+                ->sum('total_amount');
+
+            $monthPurchases = (float) Purchase::whereMonth('date', $date->month)
+                ->whereYear('date', $date->year)
+                ->sum('total_amount');
+
+            $salesChartData[] = $monthSales;
+            $purchasesChartData[] = $monthPurchases;
+
+            // Live inventory valuation: current real stock valuation for the active period, 0 for inactive history
+            $inventoryTrendData[] = ($i === 0) ? $totalStockValue : 0.0;
+        }
+
+        // 9. Department-wise Requisition Material Consumption
+        $departmentConsumption = StoreRequisition::select('department', DB::raw('count(*) as total_reqs'))
+            ->groupBy('department')
+            ->get();
+
+        // 10. Production Target vs Actual Comparison (Last 6 Orders)
+        $recentProductionComparison = ProductionOrder::with('product')
+            ->latest()
+            ->limit(6)
+            ->get();
+
+        // 11. Tables Data: Approvals, Orders, Stock Movements
+        $pendingApprovals = ApprovalRequest::with('requester')
+            ->where('status', 'pending')
+            ->latest()
+            ->limit(6)
+            ->get();
+
+        $recentSales = Sale::with(['customer', 'warehouse'])
+            ->latest('date')
+            ->limit(6)
+            ->get();
+
+        $recentPurchases = Purchase::with(['supplier', 'warehouse'])
+            ->latest('date')
+            ->limit(6)
+            ->get();
+
+        $stockHistory = InventoryTransaction::with(['product', 'warehouse'])
+            ->latest('created_at')
+            ->limit(7)
+            ->get();
+
+        // Denim production flow: [label, count, note, route]
+        $pipeline = [
+            ['Fabric rolls', \App\Models\FabricRoll::count(), 'in register', 'fabric-rolls.index'],
+            ['Production', \App\Models\ProductionOrder::where('status', '!=', 'completed')->count(), 'open orders', 'production.index'],
+            ['Washing', \App\Models\WashOrder::count(), 'wash orders', 'washing.dashboard'],
+            ['Dyeing', \App\Models\DyeOrder::count(), 'dye orders', 'dyeing.dashboard'],
+            ['Quality check', \App\Models\QualityInspection::count(), 'inspections', 'qc.index'],
+            ['Delivery', \App\Models\DeliveryChallan::count(), 'challans', 'challans.index'],
+        ];
+        $target = (float) \App\Models\ProductionOrder::sum('target_quantity');
+        $inspected = (float) \App\Models\QualityInspection::sum('inspected_quantity');
+        $efficiency = $target > 0 ? round(\App\Models\ProductionOrder::sum('produced_quantity') / $target * 100, 1) : null;
+        $rejectRate = $inspected > 0 ? round(\App\Models\QualityInspection::sum('rejected_quantity') / $inspected * 100, 1) : null;
+
+        // Department summaries
+        $money = fn ($v) => ($request->user()?->organization?->currency_symbol ?? '৳') . ' ' . number_format((float) $v);
+        $departments = [
+            'Store' => \App\Models\StoreRequisition::selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status')
+                ->mapWithKeys(fn ($n, $status) => [ucfirst(str_replace('_', ' ', $status)) . ' requisitions' => number_format($n)])->all(),
+            'Purchase' => [
+                'Total purchased' => $money(\App\Models\Purchase::sum('total_amount')),
+                'Paid to suppliers' => $money(\App\Models\Purchase::sum('paid_amount')),
+                'Supplier due' => $money(\App\Models\Purchase::sum('due_amount')),
+            ],
+            'Sales' => [
+                'Total sales' => $money(\App\Models\Sale::sum('total_amount')),
+                'Collected' => $money(\App\Models\Sale::sum('paid_amount')),
+                'Customer due' => $money(\App\Models\Sale::sum('due_amount')),
+            ],
+            'Accounts' => [
+                'Receivable less payable' => $money(\App\Models\Sale::sum('due_amount') - \App\Models\Purchase::sum('due_amount')),
+                'Expenses this month' => $money(\App\Models\Expense::whereBetween('date', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])->sum('amount')),
+                'Expenses all time' => $money(\App\Models\Expense::sum('amount')),
+            ],
+        ];
+
+        return view('dashboard.index', compact(
+            'departments',
+            'pipeline',
+            'efficiency',
+            'rejectRate',
+            'totalStockValue',
+            'totalProductsCount',
+            'totalInventoryUnits',
+            'totalSales',
+            'salesCount',
+            'salesGrowth',
+            'currentMonthSales',
+            'pendingPurchasesCount',
+            'pendingPurchasesAmount',
+            'pendingSupplierPayments',
+            'todayPurchasesAmount',
+            'pendingRequisitionsCount',
+            'todayProductionUnits',
+            'activeProductionOrdersCount',
+            'totalProductionOrdersCount',
+            'lowStockCount',
+            'criticalStockCount',
+            'lowStockItems',
+            'warehouses',
+            'categoriesStock',
+            'categoryTotalVal',
+            'chartMonths',
+            'salesChartData',
+            'purchasesChartData',
+            'inventoryTrendData',
+            'departmentConsumption',
+            'recentProductionComparison',
+            'pendingApprovals',
+            'recentSales',
+            'recentPurchases',
+            'stockHistory'
+        ));
+    }
+
+    public function livePulse(): \Illuminate\Http\JsonResponse
+    {
+        $totalSales = (float) Sale::sum('total_amount');
+        $totalStockValue = (float) DB::table('inventories')
+            ->join('products', 'inventories.product_id', '=', 'products.id')
+            ->selectRaw('COALESCE(SUM(inventories.quantity * products.cost_price), 0) as val')
+            ->value('val');
+        $pendingPurchasesCount = Purchase::whereIn('status', ['pending', 'ordered'])->count();
+        $pendingSupplierPayments = (float) Purchase::where('payment_status', '!=', 'paid')->sum('due_amount');
+
+        return response()->json([
+            'totalSales' => number_format($totalSales),
+            'totalStockValue' => number_format($totalStockValue),
+            'pendingPurchasesCount' => number_format($pendingPurchasesCount),
+            'pendingSupplierPayments' => number_format($pendingSupplierPayments),
+            'updatedAt' => now()->format('H:i:s'),
+        ]);
+    }
+}

@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --color-sidebar-bg: #111D32;
+    --color-sidebar-surface: #17243B;
+    --color-sidebar-text: #8E9DB5;
+    --color-primary: #3478F6;
+    --color-primary-hover: #2563EB;
+    --color-workspace: #F4F7FB;
+    --color-card: #FFFFFF;
+    --color-border-subtle: #E5EAF1;
+    --color-text-main: #1B2B45;
+    --color-text-muted: #738198;
+    --color-erp-success: #16A36A;
+    --color-erp-warning: #E7A33E;
+    --color-erp-danger: #E5484D;
+    --color-erp-info: #3B82F6;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #F4F7FB;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Sidebar scrollbar */
+.sidebar-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+    background: #111D32;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+    background: #1e2d47;
+    border-radius: 2px;
+}
+
+/* Sidebar active item state */
+.sidebar-nav-active {
+    background-color: #17243B !important;
+    color: #FFFFFF !important;
+    border-left: 3px solid #3478F6 !important;
+}
+
+/* Soft enterprise card shadow */
+.card-enterprise {
+    background-color: #FFFFFF;
+    border: 1px solid #E5EAF1;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px 0 rgba(17, 29, 50, 0.03);
+}
+
+[x-cloak] {
+    display: none !important;
+}
