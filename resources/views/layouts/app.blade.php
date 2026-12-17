@@ -2,11 +2,18 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-[#F4F7FB]">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#101C32">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JMCL ERP">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
     <title>{{ $title ?? $__env->yieldContent('title', 'Dashboard') }} – {{ $sidebarOrg['name'] ?? 'JMCL' }} ERP</title>
     @if(!empty($sidebarOrg['logo']))
         <link rel="icon" type="image/png" href="{{ $sidebarOrg['logo'] }}">
+        <link rel="apple-touch-icon" href="{{ $sidebarOrg['logo'] }}">
     @endif
 
     <!-- Google Font: Inter -->
@@ -48,7 +55,7 @@
             background: #CBD5E1;
         }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/erp-theme.css') }}?v=9">
+    <link rel="stylesheet" href="{{ asset('css/erp-theme.css') }}?v=10">
     <script>if (localStorage.getItem('jmcl_theme') === 'dark') document.documentElement.classList.add('dark');</script>
     <script defer src="{{ asset('js/erp-currency.js') }}?v=3"></script>
     <script defer src="{{ asset('js/erp-export.js') }}?v=4"></script>
@@ -143,9 +150,9 @@
             @endphp
 
             <!-- Top Navigation Bar -->
-            <header class="h-14 bg-white border-b border-[#E5EAF1] flex items-center justify-between px-4 sm:px-6 z-20 shrink-0">
-                <div class="flex items-center gap-2 min-w-0">
-                    <button @click="mobileSidebarOpen = !mobileSidebarOpen" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 shrink-0">
+            <header class="h-14 bg-white border-b border-[#E5EAF1] flex items-center justify-between px-2.5 sm:px-6 gap-1.5 sm:gap-2 z-20 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                    <button @click="mobileSidebarOpen = !mobileSidebarOpen" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 shrink-0" aria-label="Open Navigation">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
                     <button @click="toggleSidebar()" class="erp-desktop-toggle p-1.5 rounded-lg border border-[#E5EAF1] text-slate-500 hover:text-slate-800 hover:bg-slate-50 shrink-0" title="Expand / Collapse Sidebar">
@@ -158,7 +165,7 @@
                 </div>
 
                 <!-- Global Search & Header Actions -->
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <!-- Live Global Search -->
                     <div class="relative hidden xl:block w-60"
                          x-data="{
@@ -239,7 +246,7 @@
                         <div class="flex items-center rounded-lg border border-[#E5EAF1] bg-[#F4F7FB] p-0.5 text-[11px] font-bold">
                             <button type="button" @click="switchCur('BDT')" :class="cur === 'BDT' ? 'bg-white text-[#254B85] shadow-2xs' : 'text-slate-500 hover:text-slate-800'" class="px-2 py-1 rounded-md transition">৳ BDT</button>
                             <button type="button" @click="switchCur('USD')" :class="cur === 'USD' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-500 hover:text-slate-800'" class="px-2 py-1 rounded-md transition">$ USD</button>
-                            <button type="button" @click="openRate = !openRate" class="px-1.5 py-1 text-slate-400 hover:text-slate-700" title="Set USD Exchange Rate">
+                            <button type="button" @click="openRate = !openRate" class="hidden sm:inline-flex px-1.5 py-1 text-slate-400 hover:text-slate-700" title="Set USD Exchange Rate">
                                 <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
                             </button>
                         </div>
@@ -263,6 +270,14 @@
                         <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
                         <span>POS</span>
                     </a>
+
+                    <!-- Install PWA App Button (shown when browser allows install) -->
+                    <button id="erp-install-btn" type="button" style="display:none"
+                            class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5EAF1] bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold hover:bg-blue-100 transition"
+                            title="Install JMCL ERP App">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span class="hidden md:inline">Install App</span>
+                    </button>
 
                     <!-- Dark Mode Toggle -->
                     <button @click="toggleTheme()" class="p-1.5 rounded-lg border border-[#E5EAF1] text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition" title="Toggle Dark / Light Mode">
@@ -404,12 +419,60 @@
 
                 {!! $slot ?? $__env->yieldContent('content') !!}
             </main>
+
+            <!-- Native-Style Mobile App Bottom Navigation (< 768px: iPhone & Android) -->
+            <nav class="erp-mobile-nav" aria-label="Mobile Quick Navigation">
+                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Home</span>
+                </a>
+                <a href="{{ route('inventory.index') }}" class="{{ request()->routeIs('inventory.*') ? 'active' : '' }}">
+                    <i data-lucide="boxes" class="w-4 h-4"></i>
+                    <span>Stock</span>
+                </a>
+                <a href="{{ route('production.index') }}" class="{{ request()->routeIs('production.*') ? 'active' : '' }}">
+                    <i data-lucide="factory" class="w-4 h-4"></i>
+                    <span>Prod</span>
+                </a>
+                <a href="{{ route('pos.index') }}" class="{{ request()->routeIs('pos.*') ? 'active' : '' }}">
+                    <i data-lucide="calculator" class="w-4 h-4"></i>
+                    <span>POS</span>
+                </a>
+                <button type="button" @click="mobileSidebarOpen = true">
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                    <span>Menu</span>
+                </button>
+            </nav>
         </div>
     </div>
 
     <!-- Chart.js and Lucide scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // Register PWA Service Worker & Install Prompt
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('erp-install-btn');
+            if (btn) {
+                btn.style.display = 'inline-flex';
+                btn.onclick = async () => {
+                    if (!deferredInstallPrompt) return;
+                    deferredInstallPrompt.prompt();
+                    await deferredInstallPrompt.userChoice;
+                    deferredInstallPrompt = null;
+                    btn.style.display = 'none';
+                };
+            }
+        });
+    </script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) {

@@ -598,3 +598,125 @@ html.dark .bg-rose-50 { background-color: rgba(217, 75, 85, 0.22) !important; co
 html.dark .bg-emerald-50 { background-color: rgba(21, 155, 114, 0.22) !important; color: #6EE7B7 !important; }
 html.dark .bg-amber-50 { background-color: rgba(230, 162, 60, 0.22) !important; color: #FCD34D !important; }
 html.dark .text-indigo-700, html.dark .text-indigo-600 { color: #93C5FD !important; }
+
+
+/* ==========================================================================
+   CROSS-DEVICE, PWA, SAFE-AREA & ZOOM-IN / ZOOM-OUT STABILITY
+   Supports: iPhone (iOS), Android, iPad/Tablets, MacBook, Windows Desktop
+   ========================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Fluid container & Zoom-Out centering so 50%-75% zoom stays balanced */
+main > .space-y-6,
+main > .space-y-5,
+main > .space-y-4,
+main > div {
+  max-width: 1680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Prevent any chart, table, or card from causing horizontal page overflow */
+main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+main canvas {
+  max-width: 100% !important;
+}
+main .overflow-x-auto,
+main div:has(> table) {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Fluid Grids for Zoom-In (125%-200%) & Small Mobile (360px-420px) */
+@media (max-width: 440px) {
+  .erp-kpi {
+    grid-template-columns: 1fr !important;
+  }
+  .erp-flow ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .erp-dept {
+    grid-template-columns: 1fr !important;
+  }
+  .erp-title a {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.72rem;
+  }
+}
+
+/* Safe-Area Insets for iPhone Notch / Dynamic Island & Home Indicator */
+header.h-14 {
+  padding-top: max(0.4rem, env(safe-area-inset-top));
+  padding-left: max(0.625rem, env(safe-area-inset-left));
+  padding-right: max(0.625rem, env(safe-area-inset-right));
+}
+
+/* Native-App Style Mobile Bottom Navigation (< 768px) */
+.erp-mobile-nav {
+  display: none;
+}
+@media (max-width: 767px) {
+  main {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important;
+  }
+  .erp-mobile-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: #FFFFFF;
+    border-top: 1px solid var(--line);
+    padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  }
+  .erp-mobile-nav a,
+  .erp-mobile-nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.3rem 0.15rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    border-radius: 0.5rem;
+    background: transparent;
+    border: 0;
+    min-width: 0;
+    text-decoration: none;
+  }
+  .erp-mobile-nav a.active {
+    color: var(--indigo);
+    font-weight: 700;
+  }
+  .erp-mobile-nav a.active svg {
+    color: var(--indigo);
+  }
+  html.dark .erp-mobile-nav {
+    background: #111827;
+    border-color: #1F2937;
+  }
+  html.dark .erp-mobile-nav a,
+  html.dark .erp-mobile-nav button {
+    color: #94A3B8;
+  }
+  html.dark .erp-mobile-nav a.active {
+    color: #60A5FA;
+  }
+}
+@media print {
+  .erp-mobile-nav {
+    display: none !important;
+  }
+}
