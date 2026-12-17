@@ -38,7 +38,18 @@ class DepartmentDashboardController extends Controller
             'production' => [['Orders' => $n(ProductionOrder::count()), 'Target quantity' => $n(ProductionOrder::sum('target_quantity')), 'Produced' => $n(ProductionOrder::sum('produced_quantity')), 'Rejected in QC' => $n(QualityInspection::sum('rejected_quantity'))],
                 'Orders by status', $byStatus(ProductionOrder::class), 'Latest orders',
                 ProductionOrder::latest()->limit(8)->get()->mapWithKeys(fn ($o) => [$o->order_no => ucfirst(str_replace('_', ' ', $o->status))])],
-            'it' => [['IT assets' => $n(ItAsset::count()), 'Maintenance records' => $n(MaintenanceLog::count())], null, null, null, []],
+            'it' => [
+                [
+                    'IT assets' => $n(ItAsset::count()),
+                    'Maintenance logs' => $n(MaintenanceLog::count()),
+                    'IT support tickets' => $n(ServiceTicket::count()),
+                    'IT requisitions' => $n(StoreRequisition::where('department', 'like', '%IT%')->count()),
+                ],
+                'IT assets by status',
+                $byStatus(ItAsset::class),
+                'Latest IT assets',
+                ItAsset::latest()->limit(8)->get()->mapWithKeys(fn ($a) => [($a->asset_tag ?? $a->name) => ucfirst(str_replace('_', ' ', (string) $a->status))]),
+            ],
             'hr' => [['Employees' => $n(Employee::count()), 'Service tickets' => $n(ServiceTicket::count()), 'Projects' => $n(Project::count())], null, null, null, []],
         };
 

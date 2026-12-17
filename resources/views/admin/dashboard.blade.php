@@ -115,7 +115,7 @@
                     <template x-if="filteredFeed.length === 0">
                         <tr><td colspan="5" class="py-6 text-center text-slate-400">Waiting for live department activity...</td></tr>
                     </template>
-                    <template x-for="(item, idx) in filteredFeed" :key="idx">
+                    <template x-for="(item, idx) in filteredFeed" :key="item.title + '_' + item.ts + '_' + idx">
                         <tr class="hover:bg-slate-50 transition">
                             <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap" x-text="item.time"></td>
                             <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EFF6FF] text-[#1E40AF]" x-text="item.dept"></span></td>
@@ -132,6 +132,7 @@
         window.jmclAdminLiveMonitor = function () {
             return {
                 feed: [],
+                lastSig: '',
                 deptFilter: 'All',
                 updatedAt: @json(now()->format('H:i:s')),
                 init() {
@@ -143,7 +144,12 @@
                         const res = await fetch(@json(route('dashboard.live-pulse')), { headers: { 'Accept': 'application/json' } });
                         if (!res.ok) return;
                         const d = await res.json();
-                        this.feed = d.liveFeed || [];
+                        const next = d.liveFeed || [];
+                        const sig = JSON.stringify(next.map(i => i.title + i.ts));
+                        if (sig !== this.lastSig) {
+                            this.lastSig = sig;
+                            this.feed = next;
+                        }
                         this.updatedAt = d.updatedAt || this.updatedAt;
                     } catch {}
                 },

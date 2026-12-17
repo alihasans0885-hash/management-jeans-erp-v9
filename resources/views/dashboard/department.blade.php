@@ -1,7 +1,18 @@
 <x-app-layout>
     <x-slot name="title">{{ $name }} dashboard</x-slot>
     <div class="erp-dash">
-        <div class="erp-title"><div><h2>{{ $name }} dashboard</h2><p>{{ now()->format('l, d F Y') }}</p></div></div>
+        <div class="erp-title">
+            <div><h2>{{ $name }} dashboard</h2><p>{{ now()->format('l, d F Y') }}</p></div>
+            @if(strtolower($name) === 'it')
+                <nav>
+                    <a class="main" href="{{ route('it_assets.index') }}">IT Assets</a>
+                    <a href="{{ route('maintenance.index') }}">Maintenance</a>
+                    <a href="{{ route('services.index') }}">Support Tickets</a>
+                    <a href="{{ route('requisitions.create') }}">New Requisition</a>
+                    <a href="{{ route('purchases.create') }}">IT Purchase</a>
+                </nav>
+            @endif
+        </div>
         <div class="erp-kpi">
             @foreach ($kpis as $label => $value)<a><span>{{ $label }}</span><strong>{{ $value }}</strong></a>@endforeach
         </div>

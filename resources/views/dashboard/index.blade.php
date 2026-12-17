@@ -275,10 +275,10 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                <template x-if="loading">
+                <template x-if="loading && feed.length === 0">
                     <div class="col-span-full py-6 text-center text-xs text-[#64748B]">Loading live department activity...</div>
                 </template>
-                <template x-for="(item, idx) in filteredFeed" :key="idx">
+                <template x-for="(item, idx) in filteredFeed" :key="item.title + '_' + item.ts + '_' + idx">
                     <a :href="item.url" class="flex items-start justify-between gap-3 p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#93C5FD] transition">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 mb-1">
@@ -336,6 +336,7 @@
         window.jmclLiveActivity = function () {
             return {
                 feed: [],
+                lastSig: '',
                 deptFilter: 'All',
                 updatedAt: @json(now()->format('H:i:s')),
                 loading: true,
@@ -348,7 +349,12 @@
                         const res = await fetch(@json(route('dashboard.live-pulse')), { headers: { 'Accept': 'application/json' } });
                         if (!res.ok) return;
                         const d = await res.json();
-                        this.feed = d.liveFeed || [];
+                        const next = d.liveFeed || [];
+                        const sig = JSON.stringify(next.map(i => i.title + i.ts));
+                        if (sig !== this.lastSig) {
+                            this.lastSig = sig;
+                            this.feed = next;
+                        }
                         this.updatedAt = d.updatedAt || this.updatedAt;
                     } catch {}
                     this.loading = false;

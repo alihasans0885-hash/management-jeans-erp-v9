@@ -31,7 +31,7 @@
         'Production' => [['production.index','factory','Production orders','active_production'],['floor-tracker.index','activity','Shop-floor tracker'],['boms.index','list','Bill of materials'],['costing.index','calculator','Style costing & margin'],['washing.dashboard','droplets','Washing','active_washing'],['dyeing.dashboard','palette','Dyeing','active_dyeing'],['qc.index','shield-check','Quality control','pending_qc']],
         'Sales & delivery' => [['sales.index','receipt','Sales'],['customers.index','users','Buyers'],['challans.index','file-check','Delivery challans']],
         'Accounts' => [['accounts.index','landmark','Chart of accounts'],['expenses.index','wallet','Expenses'],['journals.index','book-open','Journals'],['reports.financial','trending-up','Financial reports']],
-        'People & machines' => [['employees.index','id-card','Employees'],['maintenance.index','wrench','Maintenance']],
+        'People & machines' => [['employees.index','id-card','Employees'],['it_assets.index','monitor','IT assets'],['services.index','life-buoy','Support tickets'],['maintenance.index','wrench','Maintenance']],
     ];
     if ($canAccessAdmin) {
         $menu['Administration'] = [

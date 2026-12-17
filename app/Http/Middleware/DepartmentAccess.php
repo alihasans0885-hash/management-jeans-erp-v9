@@ -15,7 +15,7 @@ class DepartmentAccess
         'production' => ['production', 'boms', 'costing', 'floor-tracker', 'washing', 'dyeing', 'qc'],
         'sales' => ['sales', 'customers', 'challans', 'returns', 'pos', 'transport'],
         'accounts' => ['accounts', 'expenses', 'journals', 'reports/financial'],
-        'it' => ['it-assets', 'maintenance'],
+        'it' => ['it-assets', 'maintenance', 'services'],
         'hr' => ['employees', 'services', 'projects'],
     ];
 
