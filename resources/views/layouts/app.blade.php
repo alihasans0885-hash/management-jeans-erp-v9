@@ -4,7 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? $__env->yieldContent('title', 'Dashboard') }} – JMCL Industrial ERP</title>
+    <title>{{ $title ?? $__env->yieldContent('title', 'Dashboard') }} – {{ $sidebarOrg['name'] ?? 'JMCL' }} ERP</title>
+    @if(!empty($sidebarOrg['logo']))
+        <link rel="icon" type="image/png" href="{{ $sidebarOrg['logo'] }}">
+    @endif
 
     <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -48,9 +48,14 @@
 @endphp
 <aside :class="{ 'w-64': sidebarOpen, 'w-[72px]': !sidebarOpen, 'translate-x-0': mobileSidebarOpen, '-translate-x-full lg:translate-x-0': !mobileSidebarOpen }"
        class="erp-side fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0">
-    <div class="erp-brand">
-        <b>{{ $companyName }}</b>
-        <span x-show="sidebarOpen || mobileSidebarOpen">{{ $companyTagline }}</span>
+    <div class="erp-brand flex items-center gap-2.5">
+        @if($companyLogo)
+            <img src="{{ $companyLogo }}" alt="{{ $companyName }}" class="w-8 h-8 rounded-lg object-cover bg-white shrink-0">
+        @endif
+        <div class="min-w-0">
+            <b class="truncate">{{ $companyName }}</b>
+            <span x-show="sidebarOpen || mobileSidebarOpen" class="truncate">{{ $companyTagline }}</span>
+        </div>
     </div>
     <nav>
         @foreach (\App\Http\Controllers\DepartmentDashboardController::NAMES as $key => $label)

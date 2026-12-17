@@ -162,6 +162,98 @@
         </div>
     </div>
 
+    <!-- Automated Daily Backup to Selected Computer Folder -->
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+         x-data="{
+             folderName: localStorage.getItem('jmcl_backup_folder_name') || 'Not selected yet',
+             autoDaily: localStorage.getItem('jmcl_backup_auto_daily') === '1',
+             syncing: false,
+             msg: '',
+             async openDb() {
+                 return new Promise((ok, fail) => {
+                     const req = indexedDB.open('jmcl_backup_store', 1);
+                     req.onupgradeneeded = () => req.result.createObjectStore('handles');
+                     req.onsuccess = () => ok(req.result);
+                     req.onerror = fail;
+                 });
+             },
+             async getHandle() {
+                 const db = await this.openDb();
+                 return new Promise((ok) => {
+                     const tx = db.transaction('handles', 'readonly').objectStore('handles').get('dir');
+                     tx.onsuccess = () => ok(tx.result || null);
+                     tx.onerror = () => ok(null);
+                 });
+             },
+             async pickFolder() {
+                 if (!window.showDirectoryPicker) {
+                     this.msg = 'Your browser does not support direct folder access; use Download Latest Backup instead.';
+                     return;
+                 }
+                 try {
+                     const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                     const db = await this.openDb();
+                     const tx = db.transaction('handles', 'readwrite');
+                     tx.objectStore('handles').put(handle, 'dir');
+                     this.folderName = handle.name;
+                     localStorage.setItem('jmcl_backup_folder_name', handle.name);
+                     this.msg = 'Backup folder linked: ' + handle.name;
+                 } catch {}
+             },
+             async saveToFolder() {
+                 this.syncing = true; this.msg = '';
+                 try {
+                     const handle = await this.getHandle();
+                     if (!handle) { this.msg = 'Please select a computer folder first.'; this.syncing = false; return; }
+                     if ((await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') {
+                         this.msg = 'Folder permission denied.'; this.syncing = false; return;
+                     }
+                     const res = await fetch(@json(route('admin.backups.download-latest')));
+                     if (!res.ok) throw new Error('Download failed');
+                     const blob = await res.blob();
+                     const today = new Date().toISOString().slice(0, 10);
+                     const fileName = 'JMCL_ERP_Backup_' + today + '.zip';
+                     const fileHandle = await handle.getFileHandle(fileName, { create: true });
+                     const writable = await fileHandle.createWritable();
+                     await writable.write(blob);
+                     await writable.close();
+                     localStorage.setItem('jmcl_backup_last_date', today);
+                     this.msg = 'Saved ' + fileName + ' to folder: ' + handle.name;
+                 } catch (e) {
+                     this.msg = 'Could not save automatically. Click Select Folder again to grant access.';
+                 }
+                 this.syncing = false;
+             },
+             toggleAuto() {
+                 this.autoDaily = !this.autoDaily;
+                 localStorage.setItem('jmcl_backup_auto_daily', this.autoDaily ? '1' : '0');
+             }
+         }"
+         x-init="if (autoDaily && localStorage.getItem('jmcl_backup_last_date') !== new Date().toISOString().slice(0, 10)) { setTimeout(() => saveToFolder(), 800); }">
+        <div class="space-y-1">
+            <h3 class="text-xs font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="folder-sync" class="w-4 h-4 text-[#1E40AF]"></i>
+                <span>Daily Auto-Backup to Your Computer Folder</span>
+            </h3>
+            <p class="text-[11px] text-slate-500">
+                Selected Folder: <strong class="font-mono text-slate-800" x-text="folderName"></strong>
+                <span x-show="msg" x-cloak class="ml-2 font-semibold text-emerald-700" x-text="msg"></span>
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer font-semibold text-slate-700">
+                <input type="checkbox" :checked="autoDaily" @change="toggleAuto()">
+                <span>Auto-Save Daily</span>
+            </label>
+            <button type="button" @click="pickFolder()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700">
+                Select Computer Folder
+            </button>
+            <button type="button" @click="saveToFolder()" :disabled="syncing" class="erp-btn-indigo px-3.5 py-1.5 rounded-lg font-semibold disabled:opacity-60">
+                <span x-text="syncing ? 'Saving...' : 'Save Today\'s Backup to Folder'"></span>
+            </button>
+        </div>
+    </div>
+
     <!-- Global Alert Messages -->
     @if(session('success'))
     <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-3 shadow-xs">
