@@ -128,7 +128,7 @@
         @for($i = 0; $i < $copies; $i++)
             <div class="label-sheet size-{{ $size }}">
                 <div style="border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; display: flex; justify-content: space-between; align-items: baseline;">
-                    <span style="font-size: 8px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase;">{{ $org->name ?? 'JMCL' }}</span>
+                    <span style="font-size: 7.5px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase;">Jeans Manufacturing Co. Ltd.</span>
                     <span style="font-size: 7px; font-weight: 700; color: #64748B; text-transform: uppercase;">{{ $labelData['type_label'] }}</span>
                 </div>
 

@@ -58,11 +58,17 @@
 
     <div class="sheet">
         <div class="head">
-            <div class="brand">
-                <h1>{{ $org->name ?? 'JMCL - Jeans Manufacturing Company Ltd.' }}</h1>
-                <p>{{ $org->tagline ?? 'Industrial Denim Manufacturing & Export ERP' }}</p>
-                <p>{{ $org->address ?? 'Dhaka, Bangladesh' }} {{ $org->phone ? ' • ' . $org->phone : '' }}</p>
-                <p>Warehouse: <strong>{{ $doc['warehouse'] }}</strong></p>
+            <div class="brand" style="display:flex;align-items:flex-start;gap:14px;">
+                @php $logoUrl = $sidebarOrg['logo'] ?? ($org?->logo ? asset('storage/' . $org->logo) : null); @endphp
+                @if($logoUrl)
+                    <img src="{{ $logoUrl }}" alt="Jeans Manufacturing Company Ltd." style="max-height:54px;width:auto;max-width:130px;object-fit:contain;border-radius:6px;border:1px solid #E2E8F0;padding:4px;background:#fff;">
+                @endif
+                <div>
+                    <h1>Jeans Manufacturing Company Ltd.</h1>
+                    <p>{{ $org->tagline ?? 'Industrial Denim Manufacturing & Export ERP' }}</p>
+                    <p>{{ $org->address ?? 'Dhaka, Bangladesh' }} {{ $org->phone ? ' • ' . $org->phone : '' }}</p>
+                    <p>Warehouse: <strong>{{ $doc['warehouse'] }}</strong></p>
+                </div>
             </div>
             <div class="doc-meta">
                 <span class="doc-badge">{{ $doc['title'] }}</span>

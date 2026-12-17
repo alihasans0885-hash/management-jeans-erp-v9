@@ -1,7 +1,8 @@
 // Branded Excel (.xlsx with CSV fallback) and Executive PDF (print) exports for every data table.
 document.addEventListener('DOMContentLoaded', () => {
-  const company = document.querySelector('.erp-brand b')?.textContent.trim() || 'JMCL';
-  const tagline = document.querySelector('.erp-brand span')?.textContent.trim() || 'Jeans Manufacturing Company Ltd.';
+  const company = 'Jeans Manufacturing Company Ltd.';
+  const tagline = document.querySelector('header p')?.textContent.trim() || 'Industrial Denim Manufacturing & Export ERP';
+  const logoSrc = document.querySelector('.erp-brand-logo')?.src || '';
 
   const loadExcel = () => window.ExcelJS ? Promise.resolve() : new Promise((ok, fail) => {
     const s = document.createElement('script');
@@ -146,7 +147,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const sheet = document.createElement('div');
       const el = (tag, text, parent) => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
       sheet.id = 'erp-report';
-      el('h1', company + ' — ' + tagline, sheet);
+      if (logoSrc) {
+        const hdr = document.createElement('div');
+        hdr.style.cssText = 'display:flex;align-items:center;gap:12px;margin-bottom:6px;';
+        const img = document.createElement('img');
+        img.src = logoSrc;
+        img.style.cssText = 'max-height:42px;width:auto;object-fit:contain;';
+        const txt = document.createElement('div');
+        el('h1', company, txt);
+        el('div', tagline, txt).style.cssText = 'font-size:9pt;color:#475569;';
+        hdr.append(img, txt);
+        sheet.append(hdr);
+      } else {
+        el('h1', company + ' — ' + tagline, sheet);
+      }
       el('h2', title, sheet);
       el('p', 'Generated: ' + new Date().toLocaleString('en-GB') + '  •  Total Records: ' + rows.length, sheet);
 

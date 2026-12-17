@@ -298,7 +298,7 @@
                         <button @click="open = !open" class="relative p-1.5 rounded-lg border border-[#E5EAF1] text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition" title="Notifications & Alerts">
                             <i data-lucide="bell" class="w-4 h-4"></i>
                             @if($totalAlerts > 0)
-                                <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#E5484D] text-white text-[9px] font-bold flex items-center justify-center">{{ $totalAlerts }}</span>
+                                <span class="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#D94B55] text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">{{ $totalAlerts }}</span>
                             @endif
                         </button>
                         <div x-show="open" @click.away="open = false" x-cloak class="absolute right-0 mt-1 w-80 bg-white rounded-xl shadow-xl border border-[#E5EAF1] p-3 text-xs z-30">

@@ -75,17 +75,17 @@
 @endphp
 <aside :class="{ 'w-64': sidebarOpen, 'w-[72px]': !sidebarOpen, 'translate-x-0': mobileSidebarOpen, '-translate-x-full lg:translate-x-0': !mobileSidebarOpen }"
        class="erp-side fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0">
-    <div class="erp-brand flex items-center justify-between gap-2">
-        <a href="{{ route('dashboard') }}" class="erp-brand-link" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;padding:0;background:transparent;color:#FFFFFF;">
+    <div class="erp-brand" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <a href="{{ route('dashboard') }}" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;width:auto;padding:0;background:transparent;color:#FFFFFF;">
             @if($companyLogo)
-                <img src="{{ $companyLogo }}" alt="{{ $companyName }}" class="erp-brand-logo">
+                <img src="{{ $companyLogo }}" alt="Jeans Manufacturing Company Ltd." class="erp-brand-logo">
             @endif
             <div style="min-width:0;flex:1;" x-show="sidebarOpen || mobileSidebarOpen">
-                <b style="color:#FFFFFF;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $companyName }}</b>
-                <span style="color:#94A3B8;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $companyTagline }}</span>
+                <b style="color:#FFFFFF;font-size:13px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Jeans Manufacturing</b>
+                <span style="color:#94A3B8;font-size:10.5px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Company Ltd. (JMCL)</span>
             </div>
         </a>
-        <button type="button" @click="toggleSidebar()" class="hidden lg:inline-flex !w-7 !h-7 !p-0 items-center justify-center rounded-md text-slate-400 hover:text-white shrink-0" title="Toggle Sidebar">
+        <button type="button" @click="toggleSidebar()" class="erp-brand-toggle hidden lg:inline-flex" title="Toggle Sidebar">
             <i data-lucide="panel-left-close" class="w-4 h-4" x-show="sidebarOpen"></i>
             <i data-lucide="panel-left-open" class="w-4 h-4" x-show="!sidebarOpen" x-cloak></i>
         </button>

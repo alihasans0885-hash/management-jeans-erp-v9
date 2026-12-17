@@ -123,8 +123,12 @@
     <!-- Thermal Receipt Body -->
     <div class="receipt-container width-{{ $paperWidth }}">
         <div class="text-center">
-            <h2 style="font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">{{ $org->name ?? 'JEANS MANUFACTURING COMPANY LTD.' }}</h2>
-            <p style="font-size: 9px;">Joydebpur Industrial Complex, Gazipur</p>
+            @php $slipLogo = $sidebarOrg['logo'] ?? ($org?->logo ? asset('storage/' . $org->logo) : null); @endphp
+            @if($slipLogo)
+                <img src="{{ $slipLogo }}" alt="Jeans Manufacturing Company Ltd." style="max-height:36px;width:auto;margin:0 auto 4px;object-fit:contain;">
+            @endif
+            <h2 style="font-size: 12px; font-weight: 900; letter-spacing: 0.4px;">JEANS MANUFACTURING COMPANY LTD.</h2>
+            <p style="font-size: 9px;">{{ $org->address ?? 'Dhaka, Bangladesh' }}</p>
             <p style="font-size: 9px;">Tel: {{ $org->phone ?? '+880 1775743148' }}</p>
             <div class="dashed-line"></div>
             <h3 style="font-size: 11px; font-weight: 800; text-transform: uppercase;">{{ $slip['type_title'] }}</h3>

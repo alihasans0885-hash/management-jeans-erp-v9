@@ -260,23 +260,40 @@
 
             {{-- B. Stock by Category --}}
             <article class="bg-white rounded-xl border border-[#E6EAF0] p-5 shadow-xs flex flex-col justify-between min-w-0">
-                <div class="mb-2">
-                    <h3 class="text-sm font-bold text-[#172033]">Stock by Category</h3>
-                    <p class="text-xs text-[#748096]">Top inventory valuation breakdown</p>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-[#172033]">Stock by Category</h3>
+                        <p class="text-xs text-[#748096]">Top inventory valuation breakdown</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F5F7FB] text-[#315ECA] border border-[#E6EAF0]">{{ $chartCats->count() }} Groups</span>
                 </div>
-                <div class="relative h-36 my-1"><canvas id="cats"></canvas></div>
-                <ul class="mt-2 space-y-1.5 text-xs border-t border-[#E6EAF0] pt-2.5">
+                <div class="relative h-36 my-1 flex items-center justify-center">
+                    <canvas id="cats"></canvas>
+                    <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-[#748096]">Total</span>
+                        <strong class="text-sm font-extrabold text-[#172033] font-mono">{{ $cur }}{{ number_format($catGrandTotal) }}</strong>
+                    </div>
+                </div>
+                <ul class="mt-3 space-y-2.5 text-xs border-t border-[#E6EAF0] pt-3">
                     @foreach($chartCats as $ci => $cc)
-                        @php $pct = round(($cc['val'] / $catGrandTotal) * 100, 1); @endphp
-                        <li class="flex items-center justify-between gap-2">
-                            <span class="flex items-center gap-2 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $catColors[$ci % count($catColors)] }}"></span>
-                                <span class="truncate text-[#475569] font-medium">{{ $cc['name'] }}</span>
-                            </span>
-                            <span class="shrink-0 font-mono font-semibold text-[#172033]">
-                                {{ $cur }}{{ number_format($cc['val']) }}
-                                <span class="text-[10px] text-[#748096]">({{ $pct }}%)</span>
-                            </span>
+                        @php
+                            $pct = round(($cc['val'] / $catGrandTotal) * 100, 1);
+                            $barColor = $catColors[$ci % count($catColors)];
+                        @endphp
+                        <li class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-2 min-w-0">
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $barColor }}"></span>
+                                    <span class="truncate text-[#172033] font-semibold">{{ $cc['name'] }}</span>
+                                </span>
+                                <span class="shrink-0 font-mono font-bold text-[#172033]">
+                                    {{ $cur }}{{ number_format($cc['val']) }}
+                                    <span class="text-[10px] font-semibold text-[#748096]">({{ $pct }}%)</span>
+                                </span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-[#F5F7FB] overflow-hidden">
+                                <div class="h-full rounded-full" style="width: {{ max(2, $pct) }}%; background: {{ $barColor }};"></div>
+                            </div>
                         </li>
                     @endforeach
                 </ul>
