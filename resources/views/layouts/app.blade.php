@@ -269,17 +269,24 @@
                         <i data-lucide="maximize" class="w-4 h-4"></i>
                     </button>
 
-                    <!-- Notifications Dropdown -->
+                    <!-- Notifications Dropdown (10s cached for 100+ concurrent users) -->
                     @php
-                        $alertRequisitions = \App\Models\StoreRequisition::whereIn('status', ['pending_approval', 'submitted', 'approved', 'partially_issued'])
-                            ->latest()->limit(5)->get();
-                        $alertLowStock = \App\Models\Product::select('id', 'name', 'sku', 'reorder_level')
-                            ->selectSub(fn($q) => $q->from('inventories')->whereColumn('inventories.product_id', 'products.id')->selectRaw('COALESCE(SUM(quantity), 0)'), 'qty')
-                            ->whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM inventories WHERE inventories.product_id = products.id) <= products.reorder_level')
-                            ->limit(4)->get();
-                        $alertDueCount = \App\Models\Purchase::where('payment_status', '!=', 'paid')->count();
+                        $bellData = \Illuminate\Support\Facades\Cache::remember('erp_bell_alerts', 10, function () {
+                            $reqs = \App\Models\StoreRequisition::whereIn('status', ['pending_approval', 'submitted', 'approved', 'partially_issued'])
+                                ->latest()->limit(5)->get();
+                            $lows = \App\Models\Product::select('id', 'name', 'sku', 'reorder_level')
+                                ->selectSub(fn($q) => $q->from('inventories')->whereColumn('inventories.product_id', 'products.id')->selectRaw('COALESCE(SUM(quantity), 0)'), 'qty')
+                                ->whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM inventories WHERE inventories.product_id = products.id) <= products.reorder_level')
+                                ->limit(4)->get();
+                            $dueCount = \App\Models\Purchase::where('payment_status', '!=', 'paid')->count();
+                            $logs = \App\Models\ActivityLog::latest()->limit(3)->get();
+                            return compact('reqs', 'lows', 'dueCount', 'logs');
+                        });
+                        $alertRequisitions = $bellData['reqs'];
+                        $alertLowStock = $bellData['lows'];
+                        $alertDueCount = $bellData['dueCount'];
+                        $recentLogs = $bellData['logs'];
                         $totalAlerts = $alertRequisitions->count() + $alertLowStock->count() + ($alertDueCount > 0 ? 1 : 0);
-                        $recentLogs = \App\Models\ActivityLog::latest()->limit(3)->get();
                     @endphp
                     <div class="relative" x-data="{ open: false }">
                         <button @click="open = !open" class="relative p-1.5 rounded-lg border border-[#E5EAF1] text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition" title="Notifications & Alerts">
@@ -399,6 +406,17 @@
             if (window.lucide) {
                 lucide.createIcons();
             }
+            // Prevent accidental double-submits & show instant feedback on form POSTs
+            document.querySelectorAll('form[method="POST"], form[method="post"]').forEach(form => {
+                if (form.hasAttribute('@submit.prevent')) return;
+                form.addEventListener('submit', () => {
+                    const btn = form.querySelector('button[type="submit"]:not([disabled])');
+                    if (btn && !btn.dataset.submitted) {
+                        btn.dataset.submitted = '1';
+                        setTimeout(() => { btn.disabled = true; btn.style.opacity = '0.7'; }, 10);
+                    }
+                });
+            });
         });
     </script>
 </body>
