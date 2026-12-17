@@ -148,7 +148,7 @@
                     <button @click="mobileSidebarOpen = !mobileSidebarOpen" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 shrink-0">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
-                    <button @click="toggleSidebar()" class="hidden lg:inline-flex p-1.5 rounded-lg border border-[#E5EAF1] text-slate-500 hover:text-slate-800 hover:bg-slate-50 shrink-0" title="Expand / Collapse Sidebar">
+                    <button @click="toggleSidebar()" class="erp-desktop-toggle p-1.5 rounded-lg border border-[#E5EAF1] text-slate-500 hover:text-slate-800 hover:bg-slate-50 shrink-0" title="Expand / Collapse Sidebar">
                         <i data-lucide="panel-left" class="w-4 h-4"></i>
                     </button>
                     <div class="min-w-0">

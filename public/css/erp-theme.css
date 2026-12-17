@@ -169,6 +169,14 @@ button:focus-visible {
   color: #FFFFFF;
   background: rgba(255, 255, 255, 0.14);
 }
+.erp-desktop-toggle {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .erp-desktop-toggle {
+    display: inline-flex !important;
+  }
+}
 .erp-side a:hover,
 .erp-side button:hover {
   background: rgba(255, 255, 255, 0.06);
