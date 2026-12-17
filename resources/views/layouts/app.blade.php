@@ -269,24 +269,27 @@
                         <i data-lucide="maximize" class="w-4 h-4"></i>
                     </button>
 
-                    <!-- Notifications Dropdown (10s cached for 100+ concurrent users) -->
+                    <!-- Notifications Dropdown (10s cached plain arrays for 100+ concurrent users) -->
                     @php
-                        $bellData = \Illuminate\Support\Facades\Cache::remember('erp_bell_alerts', 10, function () {
+                        $bellData = \Illuminate\Support\Facades\Cache::remember('erp_bell_alerts_v2', 10, function () {
                             $reqs = \App\Models\StoreRequisition::whereIn('status', ['pending_approval', 'submitted', 'approved', 'partially_issued'])
-                                ->latest()->limit(5)->get();
+                                ->latest()->limit(5)->get(['id', 'department', 'requisition_no', 'status'])
+                                ->map(fn($r) => ['id' => $r->id, 'department' => $r->department, 'requisition_no' => $r->requisition_no, 'status' => $r->status])->all();
                             $lows = \App\Models\Product::select('id', 'name', 'sku', 'reorder_level')
                                 ->selectSub(fn($q) => $q->from('inventories')->whereColumn('inventories.product_id', 'products.id')->selectRaw('COALESCE(SUM(quantity), 0)'), 'qty')
                                 ->whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM inventories WHERE inventories.product_id = products.id) <= products.reorder_level')
-                                ->limit(4)->get();
+                                ->limit(4)->get()
+                                ->map(fn($p) => ['id' => $p->id, 'name' => $p->name, 'qty' => (float)$p->qty, 'reorder_level' => $p->reorder_level])->all();
                             $dueCount = \App\Models\Purchase::where('payment_status', '!=', 'paid')->count();
-                            $logs = \App\Models\ActivityLog::latest()->limit(3)->get();
+                            $logs = \App\Models\ActivityLog::latest()->limit(3)->get(['action', 'description'])
+                                ->map(fn($l) => ['action' => $l->action, 'description' => $l->description])->all();
                             return compact('reqs', 'lows', 'dueCount', 'logs');
                         });
                         $alertRequisitions = $bellData['reqs'];
                         $alertLowStock = $bellData['lows'];
                         $alertDueCount = $bellData['dueCount'];
                         $recentLogs = $bellData['logs'];
-                        $totalAlerts = $alertRequisitions->count() + $alertLowStock->count() + ($alertDueCount > 0 ? 1 : 0);
+                        $totalAlerts = count($alertRequisitions) + count($alertLowStock) + ($alertDueCount > 0 ? 1 : 0);
                     @endphp
                     <div class="relative" x-data="{ open: false }">
                         <button @click="open = !open" class="relative p-1.5 rounded-lg border border-[#E5EAF1] text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition" title="Notifications & Alerts">
@@ -302,21 +305,21 @@
                             </div>
                             <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto mt-2">
                                 @foreach($alertRequisitions as $aReq)
-                                    <a href="{{ route('requisitions.show', $aReq) }}" class="block py-2 hover:bg-slate-50 rounded px-1">
+                                    <a href="{{ route('requisitions.show', $aReq['id']) }}" class="block py-2 hover:bg-slate-50 rounded px-1">
                                         <p class="font-bold text-[#1E40AF] flex items-center justify-between gap-2">
-                                            <span class="truncate">Req: {{ $aReq->department }} ({{ $aReq->requisition_no }})</span>
-                                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-50 text-[#1E40AF] uppercase shrink-0">{{ str_replace('_', ' ', $aReq->status) }}</span>
+                                            <span class="truncate">Req: {{ $aReq['department'] }} ({{ $aReq['requisition_no'] }})</span>
+                                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-50 text-[#1E40AF] uppercase shrink-0">{{ str_replace('_', ' ', $aReq['status']) }}</span>
                                         </p>
                                         <p class="text-[10px] text-slate-500">Click to approve, hold, or issue materials</p>
                                     </a>
                                 @endforeach
                                 @foreach($alertLowStock as $lowItem)
-                                    <a href="{{ route('purchases.create', ['product_id' => $lowItem->id]) }}" class="block py-2 hover:bg-slate-50 rounded px-1">
+                                    <a href="{{ route('purchases.create', ['product_id' => $lowItem['id']]) }}" class="block py-2 hover:bg-slate-50 rounded px-1">
                                         <p class="font-bold text-amber-700 flex items-center justify-between">
-                                            <span>Low Stock: {{ $lowItem->name }}</span>
+                                            <span>Low Stock: {{ $lowItem['name'] }}</span>
                                             <span class="text-[10px] text-[#254B85] underline">Order</span>
                                         </p>
-                                        <p class="text-[10px] text-slate-500">Remaining: {{ number_format($lowItem->qty) }} (Reorder: {{ $lowItem->reorder_level }})</p>
+                                        <p class="text-[10px] text-slate-500">Remaining: {{ number_format($lowItem['qty']) }} (Reorder: {{ $lowItem['reorder_level'] }})</p>
                                     </a>
                                 @endforeach
                                 @if($alertDueCount > 0)
@@ -327,8 +330,8 @@
                                 @endif
                                 @forelse($recentLogs as $rLog)
                                     <div class="py-2 px-1">
-                                        <p class="font-bold text-slate-800">{{ ucfirst($rLog->action) }}</p>
-                                        <p class="text-[10px] text-slate-500">{{ $rLog->description }}</p>
+                                        <p class="font-bold text-slate-800">{{ ucfirst($rLog['action']) }}</p>
+                                        <p class="text-[10px] text-slate-500">{{ $rLog['description'] }}</p>
                                     </div>
                                 @empty
                                     @if($totalAlerts === 0)
