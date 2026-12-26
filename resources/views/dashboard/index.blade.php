@@ -78,7 +78,7 @@
         </div>
 
         {{-- Quick Entry & Operations Brief --}}
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
             <section class="lg:col-span-2 bg-white rounded-xl border border-[#E6EAF0] p-5 shadow-xs"
                      x-data="{
                          mode: 'production',
@@ -513,8 +513,12 @@
                         if (!res.ok) {
                             this.error = body.message || 'Could not generate operations brief.';
                         } else {
+                            const wasRefresh = !!this.brief;
                             this.plain = body.summary || '';
                             this.brief = body.brief || null;
+                            if (wasRefresh && this.brief) {
+                                window.dispatchEvent(new CustomEvent('notify', { detail: { id: Date.now(), type: 'info', message: 'Operations brief refreshed (' + this.brief.generated_at + ')' } }));
+                            }
                         }
                     } catch {
                         this.error = 'Connection failed. Please try again.';

@@ -113,7 +113,7 @@ class AiSummaryController extends Controller
             'summary' => $plainSummary,
             'brief' => [
                 'source' => $source,
-                'generated_at' => now()->format('h:i A'),
+                'generated_at' => now()->format('h:i:s A'),
                 'overview' => $aiText ?? $overview,
                 'is_ai' => $aiText !== null,
                 'metrics' => [

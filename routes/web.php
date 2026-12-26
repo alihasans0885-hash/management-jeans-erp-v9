@@ -69,7 +69,7 @@ Route::middleware(['auth', \App\Http\Middleware\DepartmentAccess::class])->group
     Route::get('/admin/access', [\App\Http\Controllers\AccessController::class, 'index'])->name('admin.access.index');
     Route::post('/admin/access', [\App\Http\Controllers\AccessController::class, 'store'])->name('admin.access.store');
     Route::post('/admin/access/{user}', [\App\Http\Controllers\AccessController::class, 'update'])->name('admin.access.update');
-    Route::post('/dashboard/ai-summary', \App\Http\Controllers\AiSummaryController::class)->middleware('throttle:5,1')->name('dashboard.ai-summary');
+    Route::post('/dashboard/ai-summary', \App\Http\Controllers\AiSummaryController::class)->middleware('throttle:60,1')->name('dashboard.ai-summary');
     Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
     Route::post('/pos', [PosController::class, 'store'])->name('pos.store');
 
