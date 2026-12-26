@@ -563,6 +563,45 @@
                     if (window.jmclApplyCurrency) window.jmclApplyCurrency();
                 } catch {}
             }, 30000);
+
+            // Subtle enterprise motion: SpotlightCard pointer glow + KPI/Pipeline CountUp
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reduceMotion && window.matchMedia('(pointer: fine)').matches) {
+                document.querySelectorAll('.erp-kpi a, .erp-flow a[href], .erp-dept article').forEach((card) => {
+                    card.addEventListener('pointermove', (e) => {
+                        const r = card.getBoundingClientRect();
+                        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+                        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+                    });
+                });
+            }
+            if (!reduceMotion) {
+                document.querySelectorAll('.erp-kpi strong, .erp-flow strong').forEach((el) => {
+                    const raw = el.textContent.trim();
+                    const m = raw.match(/^([^0-9.-]*)([0-9][0-9,]*(?:\.[0-9]+)?)(.*)$/);
+                    if (!m) return;
+                    const prefix = m[1] || '', numStr = m[2], suffix = m[3] || '';
+                    const target = parseFloat(numStr.replace(/,/g, ''));
+                    if (!isFinite(target) || target === 0) return;
+                    const decimals = (numStr.split('.')[1] || '').length;
+                    const start = performance.now(), duration = 560;
+                    const tick = (now) => {
+                        const p = Math.min(1, (now - start) / duration);
+                        const eased = 1 - Math.pow(1 - p, 3);
+                        const val = target * eased;
+                        el.textContent = prefix + val.toLocaleString('en-US', {
+                            minimumFractionDigits: decimals,
+                            maximumFractionDigits: decimals
+                        }) + suffix;
+                        if (p < 1) requestAnimationFrame(tick);
+                        else {
+                            el.textContent = raw;
+                            if (window.jmclApplyCurrency) window.jmclApplyCurrency();
+                        }
+                    };
+                    requestAnimationFrame(tick);
+                });
+            }
         });
     </script>
 </x-app-layout>

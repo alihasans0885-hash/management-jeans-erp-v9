@@ -720,3 +720,97 @@ header.h-14 {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   SUBTLE ENTERPRISE DASHBOARD MOTION (React Bits / Magic UI / 21st.dev)
+   ========================================================================== */
+@keyframes erpFadeUp {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.erp-kpi a,
+.erp-flow,
+.erp-charts article,
+.erp-dept article {
+  animation: erpFadeUp 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.erp-kpi a:nth-child(1) { animation-delay: 20ms; }
+.erp-kpi a:nth-child(2) { animation-delay: 60ms; }
+.erp-kpi a:nth-child(3) { animation-delay: 100ms; }
+.erp-kpi a:nth-child(4) { animation-delay: 140ms; }
+
+/* SpotlightCard hover glow & subtle lift */
+.erp-kpi a,
+.erp-flow a[href],
+.erp-dept article {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.erp-kpi a::before,
+.erp-flow a[href]::before,
+.erp-dept article::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(49, 94, 202, 0.08), transparent 65%);
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+.erp-kpi a:hover::before,
+.erp-flow a[href]:hover::before,
+.erp-dept article:hover::before {
+  opacity: 1;
+}
+.erp-kpi a:hover,
+.erp-flow a[href]:hover {
+  transform: translateY(-2px);
+}
+
+/* Shimmer sweep on primary dashboard CTAs */
+.erp-title a.main,
+.erp-ai button {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.erp-title a.main::after,
+.erp-ai button::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transition: left 460ms ease;
+  pointer-events: none;
+}
+.erp-title a.main:hover,
+.erp-ai button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(49, 94, 202, 0.24);
+}
+.erp-title a.main:hover::after,
+.erp-ai button:hover::after {
+  left: 145%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erp-kpi a,
+  .erp-flow,
+  .erp-charts article,
+  .erp-dept article {
+    animation: none !important;
+    transition: none !important;
+  }
+  .erp-kpi a::before,
+  .erp-flow a[href]::before,
+  .erp-dept article::before,
+  .erp-title a.main::after,
+  .erp-ai button::after {
+    display: none !important;
+  }
+}
