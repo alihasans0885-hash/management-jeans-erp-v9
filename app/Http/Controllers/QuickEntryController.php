@@ -51,13 +51,14 @@ class QuickEntryController extends Controller
             $department = trim($m[2]);
         }
 
-        // Extract quantity from patterns like "Item x 100", "Item * 100", "Item : 100", "Item +100", or trailing number "Item 100"
+        // Extract quantity from patterns like "Item x 100", "Item * 100", "Item : 100", "Item +100", or trailing number "Item 100" (with optional unit)
         $qty = null;
         $itemQuery = $raw;
-        if (preg_match('/^(.*?)\s*(?:x|\*|:|\+)\s*(\d+(?:\.\d+)?)\s*$/i', $raw, $m)) {
+        $unitSuffix = '(?:\s*(?:pcs?|yds?|yd|kg|g|m|rolls?|units?))?';
+        if (preg_match('/^(.*?)\s*(?:x|\*|:|\+)\s*(\d+(?:\.\d+)?)' . $unitSuffix . '\s*$/i', $raw, $m)) {
             $itemQuery = trim($m[1]);
             $qty = (float) $m[2];
-        } elseif (preg_match('/^(.*?)\s+(\d+(?:\.\d+)?)\s*$/', $raw, $m)) {
+        } elseif (preg_match('/^(.*?)\s+(\d+(?:\.\d+)?)' . $unitSuffix . '\s*$/i', $raw, $m)) {
             $itemQuery = trim($m[1]);
             $qty = (float) $m[2];
         }

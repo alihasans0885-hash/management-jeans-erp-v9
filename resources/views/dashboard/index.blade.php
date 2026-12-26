@@ -93,7 +93,7 @@
                          fetchSuggestions() {
                              clearTimeout(this.timer);
                              this.selectedProductId = null;
-                             const q = this.entryText.split(/\s*(?:x|\*|:|\+|->|\d+)\s*/i)[0].trim();
+                             const q = this.entryText.split(/\s*(?:x|\*|:|\+|->)\s*/i)[0].trim();
                              if (q.length < 2) { this.suggestions = []; return; }
                              this.timer = setTimeout(async () => {
                                  try {
@@ -106,6 +106,7 @@
                          pickSuggestion(item) {
                              const skuMatch = item.meta.match(/SKU:\s*([^\s•]+)/);
                              const code = skuMatch ? skuMatch[1] : item.title;
+                             this.selectedProductId = item.id || null;
                              this.entryText = code + ' x ';
                              this.suggestions = [];
                              this.$nextTick(() => this.$refs.quickInput.focus());
@@ -129,11 +130,12 @@
                                          department: this.department
                                      })
                                  });
-                                 const data = await res.json();
-                                 this.statusOk = !!data.ok;
-                                 this.statusMsg = data.message || 'Entry processed.';
-                                 if (data.ok && data.entry) {
+                                 const data = await res.json().catch(() => ({ ok: false, message: 'Server returned an unexpected response.' }));
+                                 this.statusOk = !!(res.ok && data.ok);
+                                 this.statusMsg = data.message || (res.ok ? 'Entry processed.' : 'Validation failed.');
+                                 if (res.ok && data.ok && data.entry) {
                                      this.entryText = '';
+                                     this.selectedProductId = null;
                                      window.dispatchEvent(new CustomEvent('notify', { detail: { id: Date.now(), type: 'success', message: data.message } }));
                                      setTimeout(() => window.location.reload(), 1200);
                                  }
