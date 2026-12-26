@@ -25,6 +25,12 @@ class AiSummaryController extends Controller
         $inspectedQty = (float) QualityInspection::sum('inspected_quantity');
         $rejectedQty = (float) QualityInspection::sum('rejected_quantity');
 
+        $lowStockCount = Product::whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM inventories WHERE inventories.product_id = products.id) <= products.reorder_level')->count();
+        $pendingReqs = StoreRequisition::whereIn('status', ['pending_approval', 'submitted', 'partially_issued'])->count();
+        $pendingPurchases = Purchase::where('status', 'pending')->count();
+        $efficiency = $targetQty > 0 ? round(($outputQty / $targetQty) * 100, 1) : 100;
+        $rejectionRate = $inspectedQty > 0 ? round(($rejectedQty / $inspectedQty) * 100, 1) : 0;
+
         $figures = [
             'sales_total' => $salesTotal,
             'customer_due' => $customerDue,
@@ -36,6 +42,44 @@ class AiSummaryController extends Controller
             'inspected_qty' => $inspectedQty,
             'rejected_qty' => $rejectedQty,
         ];
+
+        $overview = 'Total sales stand at ৳' . number_format($salesTotal)
+            . ' against ৳' . number_format($purchaseTotal)
+            . ' in purchases and ৳' . number_format($expenseTotal)
+            . ' in operating expenses. Production efficiency is ' . $efficiency
+            . '% with a ' . $rejectionRate . '% QC rejection rate.';
+
+        $risks = [];
+        if ($lowStockCount > 0) {
+            $risks[] = "{$lowStockCount} SKU(s) at or below reorder threshold.";
+        }
+        if ($supplierDue > 0) {
+            $risks[] = '৳' . number_format($supplierDue) . ' in supplier payables awaiting settlement.';
+        }
+        if ($customerDue > 0) {
+            $risks[] = '৳' . number_format($customerDue) . ' in buyer receivables pending collection.';
+        }
+        if ($pendingReqs > 0) {
+            $risks[] = "{$pendingReqs} store requisition(s) awaiting issue or approval.";
+        }
+        if (empty($risks)) {
+            $risks[] = 'No critical operational bottlenecks detected.';
+        }
+
+        $actions = [
+            $lowStockCount > 0
+                ? "Raise purchase orders for {$lowStockCount} low-stock item(s) to prevent line stoppages."
+                : 'Maintain current inventory buffer and monitor daily fabric consumption.',
+            $pendingReqs > 0
+                ? "Review and issue {$pendingReqs} pending store requisition(s) for shop-floor lines."
+                : 'Keep cutting & sewing line requisitions synchronized with daily targets.',
+            ($supplierDue > 0 || $customerDue > 0)
+                ? 'Follow up on ৳' . number_format($customerDue) . ' receivables and schedule ৳' . number_format($supplierDue) . ' payables.'
+                : 'Audit monthly expenses (৳' . number_format($expenseTotal) . ') against sales margin.',
+        ];
+
+        $source = 'Live ERP Intelligence';
+        $aiText = null;
 
         $key = config('services.anthropic.key');
         if ($key) {
@@ -49,56 +93,38 @@ class AiSummaryController extends Controller
                         'messages' => [['role' => 'user', 'content' => json_encode($figures)]],
                     ])->throw();
 
-                $summary = collect($response->json('content'))->where('type', 'text')->pluck('text')->implode("\n");
-                if (trim($summary) !== '') {
-                    return response()->json(['summary' => $summary]);
+                $text = trim(collect($response->json('content'))->where('type', 'text')->pluck('text')->implode("\n"));
+                if ($text !== '') {
+                    $aiText = $text;
+                    $source = 'Claude AI Analyst';
                 }
             } catch (\Throwable $e) {
                 report($e);
             }
         }
 
-        // Built-in Live ERP Operations Brief (no external API key required)
-        $lowStockCount = Product::whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM inventories WHERE inventories.product_id = products.id) <= products.reorder_level')->count();
-        $pendingReqs = StoreRequisition::whereIn('status', ['pending_approval', 'submitted', 'partially_issued'])->count();
-        $pendingPurchases = Purchase::where('status', 'pending')->count();
-        $efficiency = $targetQty > 0 ? round(($outputQty / $targetQty) * 100, 1) : 100;
-        $rejectionRate = $inspectedQty > 0 ? round(($rejectedQty / $inspectedQty) * 100, 1) : 0;
-
-        $risks = [];
-        if ($lowStockCount > 0) {
-            $risks[] = "{$lowStockCount} SKU(s) are at or below reorder level.";
-        }
-        if ($supplierDue > 0) {
-            $risks[] = 'BDT ' . number_format($supplierDue) . ' in supplier payables awaiting settlement.';
-        }
-        if ($customerDue > 0) {
-            $risks[] = 'BDT ' . number_format($customerDue) . ' in buyer receivables pending collection.';
-        }
-        if ($pendingReqs > 0) {
-            $risks[] = "{$pendingReqs} store requisition(s) awaiting issue or approval.";
-        }
-        if (empty($risks)) {
-            $risks[] = 'No critical operational bottlenecks detected.';
-        }
-
-        $actions = [];
-        $actions[] = $lowStockCount > 0
-            ? "1. Raise purchase orders for {$lowStockCount} low-stock item(s) to avoid production halts."
-            : '1. Maintain current inventory buffer and monitor daily fabric consumption.';
-        $actions[] = $pendingReqs > 0
-            ? "2. Review and issue {$pendingReqs} pending store requisition(s) for shop-floor lines."
-            : '2. Keep cutting & sewing line requisitions synchronized with daily targets.';
-        $actions[] = $supplierDue > 0 || $customerDue > 0
-            ? '3. Follow up on BDT ' . number_format($customerDue) . ' receivables and schedule BDT ' . number_format($supplierDue) . ' supplier settlements.'
-            : '3. Audit monthly expenses (BDT ' . number_format($expenseTotal) . ') against sales margin.';
-
-        $summary = implode("\n", [
-            'OVERVIEW: Total sales stand at BDT ' . number_format($salesTotal) . ' against BDT ' . number_format($purchaseTotal) . ' in purchases and BDT ' . number_format($expenseTotal) . ' in expenses. Production efficiency is ' . $efficiency . '% with a ' . $rejectionRate . '% QC rejection rate (' . $pendingPurchases . ' pending POs).',
+        $plainSummary = $aiText ?? implode("\n", [
+            'OVERVIEW: ' . $overview,
             'KEY RISKS: ' . implode(' ', $risks),
-            'RECOMMENDED ACTIONS: ' . implode(' ', $actions),
+            'RECOMMENDED ACTIONS: 1. ' . $actions[0] . ' 2. ' . $actions[1] . ' 3. ' . $actions[2],
         ]);
 
-        return response()->json(['summary' => $summary]);
+        return response()->json([
+            'summary' => $plainSummary,
+            'brief' => [
+                'source' => $source,
+                'generated_at' => now()->format('h:i A'),
+                'overview' => $aiText ?? $overview,
+                'is_ai' => $aiText !== null,
+                'metrics' => [
+                    ['label' => 'Sales', 'value' => '৳' . number_format($salesTotal)],
+                    ['label' => 'Efficiency', 'value' => $efficiency . '%'],
+                    ['label' => 'QC Reject', 'value' => $rejectionRate . '%'],
+                    ['label' => 'Low Stock', 'value' => $lowStockCount . ' SKUs'],
+                ],
+                'risks' => $risks,
+                'actions' => $actions,
+            ],
+        ]);
     }
 }

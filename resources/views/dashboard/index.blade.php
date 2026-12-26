@@ -88,6 +88,7 @@
                          suggestions: [],
                          submitting: false,
                          statusMsg: '',
+                         statusUrl: '',
                          statusOk: true,
                          timer: null,
                          fetchSuggestions() {
@@ -112,9 +113,17 @@
                              this.$nextTick(() => this.$refs.quickInput.focus());
                          },
                          async submitQuick() {
-                             if (!this.entryText.trim() || this.submitting) return;
+                             if (this.submitting) return;
+                             if (!this.entryText.trim()) {
+                                 this.statusOk = false;
+                                 this.statusUrl = '';
+                                 this.statusMsg = 'Please enter a product or SKU with quantity, e.g. FAB-DNM-STR-125 x 50';
+                                 this.$nextTick(() => this.$refs.quickInput.focus());
+                                 return;
+                             }
                              this.submitting = true;
                              this.statusMsg = '';
+                             this.statusUrl = '';
                              try {
                                  const res = await fetch('{{ route('quick-entry') }}', {
                                      method: 'POST',
@@ -136,8 +145,9 @@
                                  if (res.ok && data.ok && data.entry) {
                                      this.entryText = '';
                                      this.selectedProductId = null;
+                                     this.statusUrl = data.entry.url || '';
                                      window.dispatchEvent(new CustomEvent('notify', { detail: { id: Date.now(), type: 'success', message: data.message } }));
-                                     setTimeout(() => window.location.reload(), 1200);
+                                     setTimeout(() => window.location.reload(), 2000);
                                  }
                              } catch {
                                  this.statusOk = false;
@@ -187,16 +197,93 @@
                     </button>
                 </form>
 
-                <div x-show="statusMsg" x-cloak class="mt-2.5 text-xs font-medium px-3 py-2 rounded-lg" :class="statusOk ? 'bg-emerald-50 text-[#159B72]' : 'bg-rose-50 text-[#D94B55]'" x-text="statusMsg"></div>
+                <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="text-[#748096] font-medium">Quick fill:</span>
+                    @foreach(\App\Models\Product::select('id', 'sku', 'name')->limit(3)->get() as $qp)
+                        <button type="button"
+                                @click="selectedProductId = {{ $qp->id }}; entryText = '{{ $qp->sku }} x 10'; statusMsg = ''; $nextTick(() => $refs.quickInput.focus())"
+                                class="px-2 py-0.5 rounded-md bg-[#F5F7FB] hover:bg-[#EFF6FF] border border-[#E6EAF0] hover:border-[#315ECA] text-[#172033] font-mono text-[10px] transition"
+                                title="{{ $qp->name }}">
+                            {{ $qp->sku }}
+                        </button>
+                    @endforeach
+                </div>
+
+                <div x-show="statusMsg" x-cloak class="mt-2.5 flex items-center justify-between gap-2 text-xs font-medium px-3 py-2 rounded-lg border"
+                     :class="statusOk ? 'bg-emerald-50 border-emerald-200 text-[#159B72]' : 'bg-rose-50 border-rose-200 text-[#D94B55]'">
+                    <span x-text="statusMsg"></span>
+                    <a x-show="statusOk && statusUrl" :href="statusUrl" class="shrink-0 font-bold underline hover:opacity-80">View Entry &rarr;</a>
+                </div>
             </section>
 
-            {{-- Operations Brief --}}
-            <section class="erp-ai flex flex-col justify-between">
+            {{-- Operations Brief (Executive Intelligence Card) --}}
+            <section class="erp-ai flex flex-col justify-between gap-3" x-data="jmclOpsBrief()">
                 <header>
-                    <h3 class="text-sm font-bold text-[#172033]">{{ __('Operations Brief') }}</h3>
-                    <button type="button" id="ai-run">{{ __('Generate Summary') }}</button>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-[#EFF6FF] text-[#315ECA] flex items-center justify-center shrink-0">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-bold text-[#172033] leading-tight">{{ __('Operations Brief') }}</h3>
+                            <span class="text-[10px] font-semibold text-[#748096]" x-text="brief ? (brief.source + ' • ' + brief.generated_at) : 'Live ERP Intelligence'"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" x-show="brief" x-cloak @click="copyBrief()"
+                                style="background:#F5F7FB;color:#172033;border:1px solid #E6EAF0;"
+                                class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold hover:bg-slate-100 transition">
+                            <span x-text="copied ? 'Copied!' : 'Copy'"></span>
+                        </button>
+                        <button type="button" id="ai-run" @click="generate()" :disabled="loading" class="flex items-center gap-1.5">
+                            <span x-text="loading ? 'Analyzing...' : (brief ? 'Refresh' : '{{ __('Generate Summary') }}')"></span>
+                        </button>
+                    </div>
                 </header>
-                <p id="ai-out" aria-live="polite" class="text-xs text-[#748096] bg-[#F5F7FB] p-3 rounded-lg border border-[#E6EAF0]">On-demand summary of sales, purchases, stock and quality.</p>
+
+                <template x-if="error">
+                    <div class="text-xs font-medium text-[#D94B55] bg-rose-50 border border-rose-200 p-3 rounded-lg" x-text="error"></div>
+                </template>
+
+                <template x-if="!brief && !error">
+                    <div id="ai-out" class="text-xs text-[#748096] bg-[#F5F7FB] p-3.5 rounded-lg border border-dashed border-[#CBD5E1] leading-relaxed">
+                        Click <strong class="text-[#172033]">Generate Summary</strong> for an instant executive brief covering sales, production efficiency, QC rejection, low stock, and cash flow risks.
+                    </div>
+                </template>
+
+                <template x-if="brief && !error">
+                    <div id="ai-out" class="space-y-2.5 text-xs">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-1.5">
+                            <template x-for="(m, idx) in brief.metrics" :key="idx">
+                                <div class="px-2.5 py-1.5 rounded-lg bg-[#F5F7FB] border border-[#E6EAF0]">
+                                    <span class="block text-[9.5px] font-semibold uppercase tracking-wide text-[#748096]" x-text="m.label"></span>
+                                    <strong class="text-xs font-bold text-[#172033]" x-text="m.value"></strong>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E6EAF0] text-[#172033] leading-relaxed" x-text="brief.overview"></div>
+
+                        <div class="space-y-1">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-[#E6A23C]">Key Risks</span>
+                            <template x-for="(r, rIdx) in brief.risks" :key="rIdx">
+                                <div class="flex items-start gap-1.5 text-[11px] text-[#172033]">
+                                    <span class="mt-1 w-1.5 h-1.5 rounded-full bg-[#E6A23C] shrink-0"></span>
+                                    <span x-text="r"></span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="space-y-1 pt-1 border-t border-[#E6EAF0]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-[#159B72]">Recommended Actions</span>
+                            <template x-for="(a, aIdx) in brief.actions" :key="aIdx">
+                                <div class="flex items-start gap-1.5 text-[11px] text-[#172033]">
+                                    <span class="font-bold text-[#159B72] shrink-0" x-text="(aIdx + 1) + '.'"></span>
+                                    <span x-text="a"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
             </section>
         </div>
 
@@ -403,6 +490,48 @@
     </div>
 
     <script>
+        window.jmclOpsBrief = function () {
+            return {
+                loading: false,
+                error: '',
+                plain: '',
+                brief: null,
+                copied: false,
+                async generate() {
+                    if (this.loading) return;
+                    this.loading = true;
+                    this.error = '';
+                    try {
+                        const res = await fetch(@json(route('dashboard.ai-summary')), {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+                            }
+                        });
+                        const body = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            this.error = body.message || 'Could not generate operations brief.';
+                        } else {
+                            this.plain = body.summary || '';
+                            this.brief = body.brief || null;
+                        }
+                    } catch {
+                        this.error = 'Connection failed. Please try again.';
+                    }
+                    this.loading = false;
+                },
+                async copyBrief() {
+                    if (!this.plain) return;
+                    try {
+                        await navigator.clipboard.writeText(this.plain);
+                        this.copied = true;
+                        setTimeout(() => this.copied = false, 1800);
+                    } catch {}
+                }
+            };
+        };
+
         window.jmclLiveActivity = function () {
             return {
                 feed: [],
@@ -437,17 +566,6 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            const run = document.getElementById('ai-run'), out = document.getElementById('ai-out');
-            run.onclick = async () => {
-                run.disabled = true; out.textContent = 'Preparing summary…';
-                try {
-                    const res = await fetch(@json(route('dashboard.ai-summary')), { method: 'POST', headers: {
-                        'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content } });
-                    const body = await res.json();
-                    out.textContent = body.summary || body.message || 'The summary could not be created.';
-                } catch { out.textContent = 'Connection failed. Please try again.'; }
-                run.disabled = false;
-            };
             if (!window.Chart) return;
             const cur = @json($cur);
             const months = @json($chartMonths), sales = @json($salesChartData), buys = @json($purchasesChartData);
