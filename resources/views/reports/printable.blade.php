@@ -213,7 +213,7 @@
         <div class="report-header">
             <div>
                 <h1 class="company-title">{{ $org->name ?? 'JEANS MANUFACTURING COMPANY LTD. (JMCL)' }}</h1>
-                <p style="font-size: 10px; color: #475569; margin-top: 2px;">{{ $org->address ?? 'Joydebpur Industrial Complex, Gazipur, Bangladesh' }}</p>
+                <p style="font-size: 10px; color: #475569; margin-top: 2px;">{{ $org->address ?? 'Mallik Tower, 3–14 Zoo Road, Dhaka 1216, Bangladesh' }}</p>
                 <p style="font-size: 9.5px; color: #64748B;">Tel: {{ $org->phone ?? '+880 1700-000000' }} &bull; Tax VAT Reg: {{ $org->tax_number ?? 'TAX-BD-9948201' }}</p>
             </div>
             <div class="report-meta">
@@ -279,7 +279,7 @@
         </div>
 
         <div style="margin-top: 24px; text-align: center; font-size: 8px; color: #94A3B8; border-top: 1px solid #E2E8F0; padding-top: 6px;">
-            JMCL Industrial ERP &bull; Official Computer-Generated Document &bull; Joydebpur Complex Operations
+            JMCL Industrial ERP &bull; Official Computer-Generated Document &bull; Mallik Tower, 3–14 Zoo Road, Dhaka 1216, Bangladesh
         </div>
     </div>
 

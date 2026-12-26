@@ -26,7 +26,7 @@
         <div class="border-b-2 border-slate-900 pb-4 mb-6 flex justify-between items-start">
             <div>
                 <h1 class="text-xl font-black text-slate-900 uppercase tracking-tight">JEANS MANUFACTURING COMPANY LTD. (JMCL)</h1>
-                <p class="text-xs text-slate-500">{{ $org->address ?? 'JMCL Industrial Complex, Gazipur, Bangladesh' }}</p>
+                <p class="text-xs text-slate-500">{{ $org->address ?? 'Mallik Tower, 3–14 Zoo Road, Dhaka 1216, Bangladesh' }}</p>
                 <p class="text-xs text-slate-500">Phone: {{ $org->phone ?? '+880 1775743148' }} | Email: {{ $org->email ?? 'management@jmclbd.com' }}</p>
             </div>
             <div class="text-right">

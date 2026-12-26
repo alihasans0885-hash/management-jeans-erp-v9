@@ -394,7 +394,7 @@
                 <div class="grid grid-cols-2 gap-3 mb-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Origin Location <span class="text-rose-500">*</span></label>
-                        <input type="text" name="from_location" value="JMCL Factory Complex, Gazipur" required
+                        <input type="text" name="from_location" value="Mallik Tower, 3–14 Zoo Road, Dhaka 1216, Bangladesh" required
                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
                     </div>
                     <div>

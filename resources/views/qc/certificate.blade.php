@@ -27,7 +27,7 @@
             <div>
                 <h1 class="text-xl font-black text-slate-900 uppercase tracking-tight">JEANS MANUFACTURING COMPANY LTD. (JMCL)</h1>
                 <p class="text-xs text-slate-500">Quality Assurance & Metrology Department</p>
-                <p class="text-xs text-slate-500">{{ $org->address ?? 'JMCL Industrial Complex, Gazipur' }}</p>
+                <p class="text-xs text-slate-500">{{ $org->address ?? 'Mallik Tower, 3–14 Zoo Road, Dhaka 1216, Bangladesh' }}</p>
             </div>
             <div class="text-right">
                 <span class="inline-block px-3 py-1 bg-emerald-600 text-white text-xs font-bold uppercase rounded">Certificate of Inspection</span>
