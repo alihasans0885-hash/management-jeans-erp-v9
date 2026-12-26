@@ -45,11 +45,62 @@
             min-height: 100dvh;
             padding: 16px;
             overflow-x: hidden;
-            background: radial-gradient(circle at 15% 15%, #172641 0%, #0C1526 55%, #070C17 100%);
+            position: relative;
+            background: #070C17;
             color: #172033;
+        }
+        /* React Bits Aurora-inspired subtle background glow */
+        .aurora-bg {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(circle at 15% 15%, #172641 0%, #0C1526 55%, #070C17 100%);
+        }
+        .aurora-orb {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(80px);
+            opacity: 0.34;
+            will-change: transform;
+        }
+        .aurora-orb-1 {
+            width: 520px;
+            height: 520px;
+            top: -160px;
+            left: -120px;
+            background: radial-gradient(circle, #315ECA 0%, transparent 70%);
+            animation: auroraDriftA 16s ease-in-out infinite alternate;
+        }
+        .aurora-orb-2 {
+            width: 460px;
+            height: 460px;
+            bottom: -150px;
+            right: -100px;
+            background: radial-gradient(circle, #159B72 0%, transparent 70%);
+            animation: auroraDriftB 20s ease-in-out infinite alternate;
+        }
+        @keyframes auroraDriftA {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(60px, 40px, 0) scale(1.1); }
+        }
+        @keyframes auroraDriftB {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(-50px, -35px, 0) scale(1.08); }
+        }
+        @keyframes cardEnter {
+            0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.99); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes featEnter {
+            0% { opacity: 0; transform: translate3d(-10px, 0, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
         [x-cloak] { display: none !important; }
         .login-shell {
+            position: relative;
+            z-index: 1;
             width: 100%;
             max-width: 920px;
             margin: auto;
@@ -59,13 +110,19 @@
             overflow: hidden;
             background: #FFFFFF;
             box-shadow: 0 24px 60px rgba(3, 7, 18, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: cardEnter 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
         }
         @media (min-width: 820px) {
             .login-shell { grid-template-columns: 43% 57%; }
         }
         .login-brand {
-            background: linear-gradient(160deg, #101C32 0%, #172641 100%);
+            position: relative;
+            background:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(160deg, #101C32 0%, #172641 100%);
+            background-size: 28px 28px, 28px 28px, 100% 100%;
             color: #FFFFFF;
             padding: 36px 32px;
             display: flex;
@@ -99,11 +156,32 @@
         .login-brand .sub { font-size: 12.5px; color: #CBD5E1; margin: 8px 0 0; line-height: 1.55; }
         .login-features { display: grid; gap: 10px; margin-top: 24px; }
         .login-feat {
+            position: relative;
+            overflow: hidden;
             padding: 12px 14px;
             border-radius: 10px;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.09);
+            transition: border-color 200ms ease, transform 200ms ease;
+            animation: featEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
         }
+        .login-feat:nth-child(1) { animation-delay: 90ms; }
+        .login-feat:nth-child(2) { animation-delay: 160ms; }
+        .login-feat:nth-child(3) { animation-delay: 230ms; }
+        .login-feat::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(96, 165, 250, 0.16), transparent 65%);
+            opacity: 0;
+            transition: opacity 220ms ease;
+            pointer-events: none;
+        }
+        .login-feat:hover {
+            border-color: rgba(147, 197, 253, 0.35);
+            transform: translateY(-1px);
+        }
+        .login-feat:hover::before { opacity: 1; }
         .login-feat strong { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #FFFFFF; }
         .login-feat p { margin: 4px 0 0; font-size: 11px; color: #94A3B8; line-height: 1.45; }
         .dot { width: 8px; height: 8px; border-radius: 9999px; flex-shrink: 0; }
@@ -160,6 +238,8 @@
         .login-opts { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 18px; font-size: 12px; color: #475569; }
         .login-opts label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 500; }
         .submit-btn {
+            position: relative;
+            overflow: hidden;
             width: 100%;
             padding: 11px 16px;
             border: 0;
@@ -173,9 +253,26 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: background 150ms ease;
+            transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
         }
-        .submit-btn:hover { background: #172641; }
+        .submit-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+            transition: left 480ms ease;
+            pointer-events: none;
+        }
+        .submit-btn:hover {
+            background: #172641;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(49, 94, 202, 0.28);
+        }
+        .submit-btn:hover::after { left: 140%; }
+        .submit-btn:active { transform: translateY(0); }
         .demo-box { margin-top: 24px; padding-top: 18px; border-top: 1px solid #E6EAF0; }
         .demo-box p { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #748096; margin: 0 0 10px; }
         .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -187,9 +284,14 @@
             border: 1px solid #E6EAF0;
             background: #F5F7FB;
             cursor: pointer;
-            transition: border-color 140ms ease, background 140ms ease;
+            transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
         }
-        .demo-card:hover { border-color: #315ECA; background: #EFF6FF; }
+        .demo-card:hover { border-color: #315ECA; background: #EFF6FF; transform: translateY(-1px); }
+        @media (prefers-reduced-motion: reduce) {
+            .aurora-orb, .login-shell, .login-feat { animation: none !important; }
+            .submit-btn, .demo-card, .login-feat { transition: none !important; }
+            .submit-btn::after, .login-feat::before { display: none !important; }
+        }
         .demo-card strong { display: block; font-size: 12px; font-weight: 700; color: #172033; }
         .demo-card span { display: block; font-size: 10.5px; color: #748096; margin-top: 1px; }
         .alert-err { margin-bottom: 16px; padding: 10px 12px; border-radius: 10px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; font-size: 12px; font-weight: 500; }
@@ -197,6 +299,10 @@
     </style>
 </head>
 <body>
+<div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb aurora-orb-1"></div>
+    <div class="aurora-orb aurora-orb-2"></div>
+</div>
 
 <div class="login-shell" x-data="{ email: '{{ $adminEmail }}', password: 'password', showPass: false }">
     <!-- Left Brand Panel -->
@@ -305,5 +411,14 @@
     </div>
 </div>
 
+<script>
+document.querySelectorAll('.login-feat').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+    });
+});
+</script>
 </body>
 </html>
